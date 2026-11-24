@@ -9,9 +9,39 @@ import {
 	catalogQuery,
 	reconcileCatalogModels,
 	catalogNumber,
+	catalogFilterOrder,
 } from './catalog.js';
 import { getReadyCars } from './prepare-model-catalog.js';
 import { combineStockCatalog } from './stock-catalog.js';
+
+test('filter order mixes ranges and facets, keeps omitted fields, and rejects duplicates/unknown keys', () => {
+	assert.deepEqual(catalogFilterOrder().slice(0, 7), [
+		'city',
+		'dealer',
+		'price',
+		'brand',
+		'model',
+		'complectation',
+		'color',
+	]);
+	const custom = catalogFilterOrder([
+		'brand',
+		'model',
+		'price',
+		'brand',
+		'unknown',
+	]);
+	assert.deepEqual(custom.slice(0, 5), [
+		'brand',
+		'model',
+		'price',
+		'city',
+		'dealer',
+	]);
+	assert.equal(custom.length, catalogFilterOrder().length);
+	assert.equal(new Set(custom).size, custom.length);
+	assert.deepEqual(catalogFilterOrder(null), catalogFilterOrder());
+});
 
 test('mixed stock keeps IDs scoped by collection and preserves new/used detail links', () => {
 	const cars = [{ id: 'same', data: {} }],

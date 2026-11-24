@@ -48,6 +48,7 @@ export const breadcrumb = { name: 'Авто в наличии', href: '/cars/' }
 						: 'compact'
 				}
 				cardLayout={catalog.card_layout === 'grid' ? 'grid' : 'flex'}
+				filterOrder={catalog.filter_order}
 				includeUsed={catalog.include_used === true}
 				showCity={catalog.show_city === true}
 				showCondition={

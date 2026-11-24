@@ -1,12 +1,29 @@
 ---
-import { CATALOG_FACETS, CATALOG_RANGES } from './catalog.js';
+import {
+	CATALOG_FACETS,
+	CATALOG_RANGES,
+	catalogFilterOrder,
+} from './catalog.js';
 const {
 	id,
+	order,
+	showCity = false,
 	fields = CATALOG_FACETS.filter(
-		(f) => !['condition', 'city', 'year'].includes(f.key)
+		(f) =>
+			!['condition', 'year'].includes(f.key) &&
+			(f.key !== 'city' || showCity)
 	).map((f) => f.key),
 } = Astro.props;
 const facets = CATALOG_FACETS.filter((facet) => fields.includes(facet.key));
+const controls = catalogFilterOrder(order).flatMap((key) => {
+	const range = CATALOG_RANGES.find((range) => range.key === key);
+	const facet = facets.find((facet) => facet.key === key);
+	return range
+		? [{ ...range, kind: 'range' }]
+		: facet
+			? [{ ...facet, kind: key === 'city' ? 'city' : 'facet' }]
+			: [];
+});
 ---
 
 <button
@@ -37,90 +54,114 @@ const facets = CATALOG_FACETS.filter((facet) => fields.includes(facet.key));
 			@click="closeFilters()"
 			aria-label="Закрыть параметры"
 			data-catalog-filter-close
-			>×</button
 		>
+			×
+		</button>
 	</div>
 	<div class="catalog-filter-fields">
-		{
-			CATALOG_RANGES.map((range) => (
+		{controls.map((field) =>
+			field.kind === 'range' ? (
 				<fieldset
 					class="catalog-range"
-					x-show={`rangeExists('${range.key}')`}
+					data-catalog-filter={field.key}
+					x-show={`rangeExists('${field.key}')`}
 				>
-					<legend>{range.label}</legend>
+					<legend>{field.label}</legend>
 					<div>
 						<label>
 							<>
-								<span class="sr-only">{range.label}: от</span>
+								<span class="sr-only">{field.label}: от</span>
 								<input
 									type="number"
 									min="0"
-									step={range.step}
-									x-bind:value={`state.ranges.${range.min}`}
-									x-bind:placeholder={`bounds('${range.key}').min === null ? 'От' : 'От '+bounds('${range.key}').min`}
-									@change={`setRange('${range.min}', $event.target.value)`}
-									aria-label={`${range.label}: от`}
+									step={field.step}
+									x-bind:value={`state.ranges.${field.min}`}
+									x-bind:placeholder={`bounds('${field.key}').min === null ? 'От' : 'От '+bounds('${field.key}').min`}
+									@change={`setRange('${field.min}', $event.target.value)`}
+									aria-label={`${field.label}: от`}
 								/>
 							</>
 						</label>
 						<label>
 							<>
-								<span class="sr-only">{range.label}: до</span>
+								<span class="sr-only">{field.label}: до</span>
 								<input
 									type="number"
 									min="0"
-									step={range.step}
-									x-bind:value={`state.ranges.${range.max}`}
-									x-bind:placeholder={`bounds('${range.key}').max === null ? 'До' : 'До '+bounds('${range.key}').max`}
-									@change={`setRange('${range.max}', $event.target.value)`}
-									aria-label={`${range.label}: до`}
+									step={field.step}
+									x-bind:value={`state.ranges.${field.max}`}
+									x-bind:placeholder={`bounds('${field.key}').max === null ? 'До' : 'До '+bounds('${field.key}').max`}
+									@change={`setRange('${field.max}', $event.target.value)`}
+									aria-label={`${field.label}: до`}
 								/>
 							</>
 						</label>
 					</div>
 					<p
 						class="catalog-range-error"
-						x-show={`state.ranges.${range.min} !== '' && state.ranges.${range.max} !== '' && Number(state.ranges.${range.min}) > Number(state.ranges.${range.max})`}
+						x-show={`state.ranges.${field.min} !== '' && state.ranges.${field.max} !== '' && Number(state.ranges.${field.min}) > Number(state.ranges.${field.max})`}
 						role="status"
 						x-cloak
 					>
 						Значение «от» больше значения «до».
 					</p>
 				</fieldset>
-			))
-		}
-		{
-			facets.map((facet) => (
+			) : field.kind === 'city' ? (
+				<label
+					class="catalog-panel-city"
+					data-catalog-filter="city"
+					x-show="fieldExists('city')"
+				>
+					<span>Город</span>
+					<select
+						aria-label="Город"
+						x-bind:value="state.filters.city[0] || ''"
+						@change="setSingle('city', $event.target.value)"
+					>
+						<option value="">Любой город</option>
+						<template
+							x-for="option in facet('city')"
+							x-bind:key="option.value"
+						>
+							<option
+								x-bind:value="option.value"
+								x-text="option.label+' ('+option.count+')'"
+							/>
+						</template>
+					</select>
+				</label>
+			) : (
 				<details
 					class="catalog-facet"
-					open={['brand', 'model'].includes(facet.key)}
-					x-show={`fieldExists('${facet.key}')`}
+					data-catalog-filter={field.key}
+					open={['dealer', 'brand', 'model'].includes(field.key)}
+					x-show={`fieldExists('${field.key}')`}
 				>
-					<summary>{facet.label}</summary>
+					<summary>{field.label}</summary>
 					<label class="catalog-facet-search">
 						<>
-							<span class="sr-only">Поиск: {facet.label}</span>
+							<span class="sr-only">Поиск: {field.label}</span>
 							<input
 								type="search"
 								placeholder="Поиск по списку"
-								aria-label={`Поиск: ${facet.label}`}
-								x-show={`facet('${facet.key}').length > 6 || searches['${facet.key}']`}
-								@input={`searches['${facet.key}']=$event.target.value`}
+								aria-label={`Поиск: ${field.label}`}
+								x-show={`facet('${field.key}').length > 6 || searches['${field.key}']`}
+								@input={`searches['${field.key}']=$event.target.value`}
 							/>
 						</>
 					</label>
 					<div class="catalog-facet-options">
 						<template
-							x-for={`option in facet('${facet.key}')`}
+							x-for={`option in facet('${field.key}')`}
 							x-bind:key="option.value"
 						>
 							<label class="catalog-facet-option">
 								<input
 									type="checkbox"
 									x-bind:value="option.value"
-									x-bind:checked={`selected('${facet.key}', option.value)`}
-									x-bind:disabled={`option.count===0 && !selected('${facet.key}',option.value)`}
-									@change={`toggle('${facet.key}',option.value)`}
+									x-bind:checked={`selected('${field.key}', option.value)`}
+									x-bind:disabled={`option.count===0 && !selected('${field.key}',option.value)`}
+									@change={`toggle('${field.key}',option.value)`}
 								/>
 								<>
 									<span x-text="option.label" />
@@ -130,8 +171,8 @@ const facets = CATALOG_FACETS.filter((facet) => fields.includes(facet.key));
 						</template>
 					</div>
 				</details>
-			))
-		}
+			)
+		)}
 	</div>
 	<div class="catalog-filter-actions">
 		<button
@@ -145,8 +186,9 @@ const facets = CATALOG_FACETS.filter((facet) => fields.includes(facet.key));
 			class="catalog-clear"
 			@click="clearFilters()"
 			x-bind:disabled="!activeCount"
-			>Очистить фильтры</button
 		>
+			Очистить фильтры
+		</button>
 	</div>
 </aside>
 <style>
@@ -192,6 +234,20 @@ const facets = CATALOG_FACETS.filter((facet) => fields.includes(facet.key));
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		flex: 1;
+	}
+	.catalog-panel-city {
+		display: grid;
+		gap: 0.75rem;
+		font-weight: 600;
+	}
+	.catalog-panel-city select {
+		width: 100%;
+		min-width: 0;
+		background: white;
+		color: var(--color-gray-900);
+		border: 1px solid var(--color-gray-300);
+		padding: 0.65rem 0.5rem;
+		font-weight: 400;
 	}
 	.catalog-range {
 		min-width: 0;

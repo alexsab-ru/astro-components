@@ -66,6 +66,37 @@ export const CATALOG_SORTS = [
 	['name', 'По названию'],
 ].map(([id, title]) => ({ id, title }));
 
+export const CATALOG_FILTER_ORDER = [
+	'city',
+	'dealer',
+	'price',
+	'brand',
+	'model',
+	'complectation',
+	'color',
+	'year',
+	'run',
+	'volume',
+	'power',
+	'engine',
+	'drive',
+	'fuel',
+	'gearbox',
+	'body',
+	'seats',
+	'availability',
+];
+
+/** A partial order moves named fields first; remaining fields stay available. */
+export function catalogFilterOrder(order = []) {
+	return [
+		...new Set([
+			...(Array.isArray(order) ? order : []),
+			...CATALOG_FILTER_ORDER,
+		]),
+	].filter((key) => CATALOG_FILTER_ORDER.includes(key));
+}
+
 export const catalogText = (value) =>
 	typeof value === 'string' || typeof value === 'number'
 		? String(value).trim()
