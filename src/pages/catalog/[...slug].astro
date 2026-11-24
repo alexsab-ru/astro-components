@@ -1,7 +1,10 @@
 ---
 import CarPageLayout from '@/layouts/CarPageLayout.astro';
 import { isRouteDisabled } from '@/js/utils/siteRoutes';
-import { getReadyCars, breadcrumb } from './index.astro';
+import {
+	getReadyCars,
+	MODEL_CATALOG_BREADCRUMB as breadcrumb,
+} from '@/blocks/vehicle-catalog/prepare-model-catalog.js';
 
 export async function getStaticPaths() {
 	if (isRouteDisabled('/catalog/')) return [];
@@ -21,6 +24,14 @@ const { car } = Astro.props;
 // const { Content } = car;
 ---
 
-<CarPageLayout car={car} breadcrumb={[breadcrumb, {name: car.data.breadcrumb, href: Astro.url.pathname}]} backLink={true} totalShow={false}>
+<CarPageLayout
+	car={car}
+	breadcrumb={[
+		breadcrumb,
+		{ name: car.data.breadcrumb, href: Astro.url.pathname },
+	]}
+	backLink={true}
+	totalShow={false}
+>
 	<!-- <Content /> -->
 </CarPageLayout>
