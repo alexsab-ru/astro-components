@@ -19,8 +19,8 @@
 @theme {
   /* Colors */
   --color-black: #3d3d3d;
-  --color-accent-400: #ff3849;
-  --color-accent-500: #e40521;
+  --color-accent-400: #c8102e;
+  --color-accent-500: color-mix(in srgb, #ec1b2e 96%, black);
 
   --logo-header-height: clamp(2rem, 2.5vw, 3rem);
   --logo-map-info-height: clamp(2rem, 2.5vw, 3rem);

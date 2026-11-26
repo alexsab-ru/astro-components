@@ -3,13 +3,15 @@
 
 @theme {
   /* Colors */
-  --color-black: #1C1C1B;
+  --color-black: #000000;
   --color-accent-400: #004C66;
   --color-accent-500: #005F7F;
   --color-light-blue: #E0ECF9;
   --color-middle-blue: #00A5CF;
 
   /* Using base font configuration */
+
+  --font-weight-heading-weight: 500;
 }
 
 

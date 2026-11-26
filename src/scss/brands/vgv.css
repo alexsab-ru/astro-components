@@ -1,15 +1,47 @@
 /* VGV theme overrides using Tailwind v4 @theme variables.
    Map tokens to classes like text-accent-500, bg-accent-500, etc. */
 
+@font-face {
+  font-family: 'Mulish';
+  src: url('https://img.upspace.ru/fonts/Mulish/Mulish-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mulish';
+  src: url('https://img.upspace.ru/fonts/Mulish/Mulish-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mulish';
+  src: url('https://img.upspace.ru/fonts/Mulish/Mulish-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mulish';
+  src: url('https://img.upspace.ru/fonts/Mulish/Mulish-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   /* Colors */
-  --color-accent-400: #009a9e;
+  --color-accent-400: color-mix(in srgb, var(--color-accent-500) 85%, black);
   --color-accent-500: #007578;
   --color-accent-600: #007578;
 
   --logo-header-height: clamp(2.25rem, calc(2vw + 0.25rem), 3.25rem);
 
-  /* Using base font configuration */
+  --font-sans: Mulish, Roboto, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 }
 
 

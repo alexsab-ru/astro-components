@@ -1,0 +1,22 @@
+/* SOLLERS theme overrides for Tailwind v4.
+   Source: https://sollers-cargo.ru/ */
+
+@theme {
+	--color-accent-500: #f47c30;
+	--color-accent-400: #ef4d07;
+	--color-black: #221f20;
+	--color-button-text: var(--color-black);
+	--color-button-text-hover: #141414;
+	--color-header-button-text: var(--color-black);
+	--color-header-button-text-hover: var(--color-button-text-hover);
+	--color-badge-text: var(--color-black);
+	--color-link: var(--color-black);
+	--color-link-hover: color-mix(in srgb, var(--color-black) 80%, white);
+	--color-phone-hover: var(--color-black);
+	--radius-btn: 8px;
+}
+
+.btn.btn-o:not(.gray, .black, .white, .danger, :disabled, :hover) {
+	border-color: var(--color-black);
+	color: var(--color-black);
+}

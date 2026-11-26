@@ -36,13 +36,24 @@
   --logo-header-height-mobile: 0.75rem;
 
   /* Colors */
-  --color-accent-400: #59c4d4;
-  --color-accent-500: #49a1ae;
+  --color-accent-400: #2e2d2d;
+  --color-accent-500: #5cacb1;
 
   /* Using base font configuration */
   --font-sans: Manrope, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --font-heading: Russo One, Manrope, Roboto, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --font-weight-heading-weight: 400;
+
+  --color-button-bg: var(--color-black);
+  --color-button-bg-hover: var(--color-accent-400);
+  --color-header-button-bg: var(--color-button-bg);
+  --color-header-button-bg-hover: var(--color-button-bg-hover);
+  --color-header-menu-link-bg-hover: var(--color-black);
+  --transparent-bg-hover-color: var(--color-black);
+  --color-badge-text: var(--color-black);
+  --color-link: var(--color-accent-400);
+  --color-phone-hover: var(--color-accent-400);
+  --radius-btn: 5px;
 }
 
 

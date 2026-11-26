@@ -1,0 +1,12 @@
+@import './fonts/noto-sans.css';
+
+/* DEEPAL theme overrides for Tailwind v4.
+   Source: https://deepal-motors.ru/ */
+
+@theme {
+	--color-accent-500: #000000;
+	--color-accent-400: #69737d;
+	--font-sans: "Noto Sans", Roboto, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+	--font-weight-heading-weight: 500;
+	--radius-btn: 16px;
+}

@@ -20,7 +20,7 @@
 @theme {
   /* Colors */
   --color-accent-400: #036a92;
-  --color-accent-500: #024e6b;
+  --color-accent-500: #004d6d;
 
   --logo-header-height: clamp(1rem, 2vw + 0.25rem, 1.5rem);
   --logo-map-info-height: clamp(1rem, 2vw + 0.25rem, 1.2rem);
@@ -31,7 +31,7 @@
   --color-submenu-text: color-mix(in srgb, var(--color-white) 90%, transparent);
 
   --color-header-button-bg: color-mix(in srgb, var(--color-white) 90%, transparent);
-  --color-header-button-bg-hover: color-mix(in srgb, var(--color-white) 70%, transparent);;
+  --color-header-button-bg-hover: color-mix(in srgb, var(--color-white) 70%, transparent);
   --color-header-button-text: var(--color-black);
   --color-header-button-text-hover: var(--color-black);
 

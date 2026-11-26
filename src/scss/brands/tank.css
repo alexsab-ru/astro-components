@@ -36,11 +36,25 @@
   /* Fonts */
   --font-sans: TT_TANK, Roboto, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --font-heading: inherit;
-  --font-weight-heading-weight: 800;
+  --font-weight-heading-weight: 500;
   --font-weight-weight-bold: 500;
 
   /* Radii */
   --radius-btn: 8px;
+
+  --color-button-bg-hover: color-mix(in srgb, var(--color-accent-500) 85%, white);
+  --color-header-button-bg-hover: var(--color-button-bg-hover);
+  --color-button-text: var(--color-black);
+  --color-button-text-hover: var(--color-black);
+  --color-header-button-text: var(--color-black);
+  --color-header-button-text-hover: var(--color-black);
+  --color-badge-text: var(--color-black);
+  --color-link: var(--color-black);
+  --color-link-hover: #515656;
+  --color-phone-hover: #515656;
 }
 
-
+.btn.btn-o:not(.gray, .black, .white, .danger, :disabled, :hover) {
+	border-color: var(--color-black);
+	color: var(--color-black);
+}

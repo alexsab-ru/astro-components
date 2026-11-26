@@ -1,20 +1,38 @@
 /* Lexus theme overrides using Tailwind v4 @theme variables.
    Map tokens to classes like text-accent-500, bg-accent-500, etc. */
 
+@font-face {
+  font-family: 'NobelWGL';
+  src: url('https://cdn-assets.trx.tradedealer.ru/builds/lexus/5796c7bdab/qbXr/app_build/fonts/NobelWGL-Book.07aa0a5a.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NobelWGL';
+  src: url('https://cdn-assets.trx.tradedealer.ru/builds/lexus/5796c7bdab/qbXr/app_build/fonts/NobelWGL-Bold.16cea03a.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   /* Colors */
   --color-accent-300: #DFDFDD;
-  --color-accent-400: #5B6671;
-  --color-accent-500: #25282A;
-  --color-accent-600: #25282A;
+  --color-accent-400: #363840;
+  --color-accent-500: #2d4b6a;
+  --color-accent-600: #2d4b6a;
   --color-blue-400: #0a64dc;
   --color-orange-400: #f88d2b;
-
-  /* Using base font configuration */
 
   /* Timing functions */
   --ease-in-expo: cubic-bezier(0.95, 0.05, 0.795, 0.035);
   --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+
+  --color-black: #101010;
+  --font-sans: NobelWGL, Roboto, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --radius-btn: 5px;
 }
 
 

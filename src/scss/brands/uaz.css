@@ -1,0 +1,9 @@
+/* UAZ theme overrides for Tailwind v4.
+   Source: https://www.uaz.ru/ */
+
+@theme {
+	--color-accent-500: #014637;
+	--color-accent-400: #015f4b;
+	--color-black: #1c252c;
+	--radius-btn: 2px;
+}

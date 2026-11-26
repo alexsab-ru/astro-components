@@ -36,7 +36,7 @@
 @theme {
   /* Colors */
   --color-accent-400: #418fde;
-  --color-accent-500: #1b365d;
+  --color-accent-500: #20365a;
   --color-brand-color: #3a3c4e;
   --color-brand-light-color: #f5f4f3;
 
@@ -54,6 +54,11 @@
   /* Background utilities */
   /* Note: Background size and position need custom utility classes in Tailwind v4 */
   /* Original values: backgroundSize: '150% 200%', backgroundPosition: '0% 0%' / '100% 100%' */
+
+  --color-button-bg-hover: color-mix(in srgb, var(--color-accent-500) 80%, black);
+  --color-header-button-bg-hover: var(--color-button-bg-hover);
+  --color-link-hover: var(--color-button-bg-hover);
+  --font-weight-heading-weight: 600;
 }
 
 
