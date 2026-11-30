@@ -1,6 +1,9 @@
 ---
 ---
 <script>
+import { analyticsFiltered } from './analytics-filter.browser.js';
+import { startSharedMetrika } from './metrika.js';
+
 (function() {
     const e = document.querySelector("#scripts_json");
 
@@ -13,48 +16,40 @@
     if (e2 && e2.textContent) {
         window._dp = JSON.parse(e2.textContent)
     }
+    analyticsFiltered.then((filtered) => {
+        if (filtered) startSharedMetrika(window._dp, true);
+    });
 
-    // Check if analytics were already loaded in this session
-    var analyticsLoaded = sessionStorage.getItem('analyticsLoaded') === 'true';
+    const triggers = ['scroll', 'mousemove', 'touchstart', 'pointerdown', 'keydown'];
+    let analyticsLoaded = false;
 
-    function loadAnalyticsScripts() {
-        if (!analyticsLoaded) {
-            analyticsLoaded = true;
-            // Save the state to sessionStorage
-            sessionStorage.setItem('analyticsLoaded', 'true');
-            
-            window.removeEventListener('scroll', loadAnalyticsScripts);
-            document.removeEventListener('mousemove', loadAnalyticsScripts);
+    async function loadAnalyticsScripts() {
+        if (analyticsLoaded) return;
+        analyticsLoaded = true;
+        clearTimeout(loadTimeout);
+        for (const event of triggers) {
+            (event === 'scroll' ? window : document).removeEventListener(event, loadAnalyticsScripts);
+        }
 
-            // Проходим по всем ключам в JSON
-            Object.keys(scripts_json).forEach(key => {
-                if (key === 'site') return; // Пропускаем служебные ключи
-                
-                const config = scripts_json[key];
-                
-                // Проверяем структуру конфигурации
-                if (!config || typeof config !== 'object' || !config.fn || !config.value) return;
-                
-                // Проверка на production окружение
-                if (config.prod && process.env.NODE_ENV !== "production") return;
-                
-                // Проверка существования функции
-                if (typeof window[config.fn] !== 'function') return;
-                
-                try {
-                    // Запускаем функцию с данными
-                    window[config.fn](config.value);
-                } catch (error) {
-                    console.error(`Ошибка при запуске ${config.fn}:`, error);
-                }
-            });
+        if (await analyticsFiltered) return;
+
+        sessionStorage.setItem('analyticsLoaded', 'true');
+        for (const [key, config] of Object.entries(scripts_json)) {
+            if (key === 'site' || !config?.fn || !config.value) continue;
+            if (config.prod && !import.meta.env.PROD) continue;
+            if (typeof window[config.fn] !== 'function') continue;
+
+            try {
+                window[config.fn](config.value);
+            } catch (error) {
+                console.error(`Ошибка при запуске ${config.fn}:`, error);
+            }
         }
     }
 
+    let loadTimeout;
     function initializeEventListeners() {
-        // If analytics are already loaded, just run the scripts directly
-        if (analyticsLoaded) {
-            analyticsLoaded = false;
+        if (sessionStorage.getItem('analyticsLoaded') === 'true') {
             loadAnalyticsScripts();
             return;
         }
@@ -62,13 +57,13 @@
         // Триггеры запуска аналитики при первом взаимодействии.
         // touchstart/pointerdown/keydown — для мобильных: mousemove на тачскрине не существует,
         // из-за чего короткие визиты без скролла раньше не попадали в Метрику.
-        ['scroll','mousemove','touchstart','pointerdown','keydown'].forEach(function(ev){
+        triggers.forEach(function(ev){
             var tgt = (ev === 'scroll') ? window : document;
             tgt.addEventListener(ev, loadAnalyticsScripts, { once: true, passive: true });
         });
         // Страховка: если за 3 сек не было ни одного взаимодействия — всё равно грузим аналитику.
         // Ловит «открыл, посмотрел, закрыл, ничего не трогая» — типичный мобильный визит из ПромоСтраниц.
-        setTimeout(loadAnalyticsScripts, 3000);
+        loadTimeout = setTimeout(loadAnalyticsScripts, 3000);
     }
 
     // Initialize based on document ready state
