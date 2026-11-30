@@ -7,13 +7,16 @@ const isProd = import.meta.env.PROD;
 ---
 {isProd && (
 <script>
+import { analyticsFiltered } from './analytics-filter.browser.js';
+
 (function(){
   if (typeof navigator === 'undefined' || !('sendBeacon' in navigator)) return;
   var t0 = performance.now();
   var sent = false;
-  function send(){
+  async function send(){
     if (sent) return; sent = true;
     var t = Math.max(0, Math.round((performance.now() - t0) / 1000));
+    if (await analyticsFiltered) return;
     try {
       var url = '/__t.gif?p=' + encodeURIComponent(location.pathname)
               + '&q=' + encodeURIComponent(location.search.slice(0, 500))
