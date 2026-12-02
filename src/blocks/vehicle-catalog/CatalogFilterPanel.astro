@@ -2,16 +2,19 @@
 import {
 	CATALOG_FACETS,
 	CATALOG_RANGES,
+	CATALOG_CONDITIONS,
 	catalogFilterOrder,
 } from './catalog.js';
 const {
 	id,
 	order,
 	showCity = false,
+	showCondition = false,
 	fields = CATALOG_FACETS.filter(
 		(f) =>
-			!['condition', 'year'].includes(f.key) &&
-			(f.key !== 'city' || showCity)
+			f.key !== 'year' &&
+			(f.key !== 'city' || showCity) &&
+			(f.key !== 'condition' || showCondition)
 	).map((f) => f.key),
 } = Astro.props;
 const facets = CATALOG_FACETS.filter((facet) => fields.includes(facet.key));
@@ -21,7 +24,14 @@ const controls = catalogFilterOrder(order).flatMap((key) => {
 	return range
 		? [{ ...range, kind: 'range' }]
 		: facet
-			? [{ ...facet, kind: key === 'city' ? 'city' : 'facet' }]
+			? [
+					{
+						...facet,
+						kind: ['city', 'condition'].includes(key)
+							? key
+							: 'facet',
+					},
+				]
 			: [];
 });
 ---
@@ -130,6 +140,26 @@ const controls = catalogFilterOrder(order).flatMap((key) => {
 						</template>
 					</select>
 				</label>
+			) : field.kind === 'condition' ? (
+				<fieldset
+					class="catalog-condition"
+					data-catalog-filter="condition"
+					x-show="fieldExists('condition')"
+				>
+					<legend>Состояние автомобиля</legend>
+					{CATALOG_CONDITIONS.map(({ value, label }) => (
+						<label class="catalog-facet-option">
+							<input
+								type="checkbox"
+								value={value}
+								data-catalog-condition={value}
+								x-bind:checked={`selected('condition', '${value}')`}
+								@change={`toggle('condition', '${value}')`}
+							/>
+							<span>{label}</span>
+						</label>
+					))}
+				</fieldset>
 			) : (
 				<details
 					class="catalog-facet"
@@ -181,14 +211,6 @@ const controls = catalogFilterOrder(order).flatMap((key) => {
 			@click="closeFilters()"
 			x-text="'Показать автомобили: '+total"
 		></button>
-		<button
-			type="button"
-			class="catalog-clear"
-			@click="clearFilters()"
-			x-bind:disabled="!activeCount"
-		>
-			Очистить фильтры
-		</button>
 	</div>
 </aside>
 <style>
@@ -254,6 +276,16 @@ const controls = catalogFilterOrder(order).flatMap((key) => {
 		border: 0;
 		padding: 0;
 		margin: 0;
+	}
+	.catalog-condition {
+		min-width: 0;
+		border: 0;
+		padding: 0;
+		margin: 0;
+	}
+	.catalog-condition legend {
+		font-weight: 600;
+		margin-bottom: 0.5rem;
 	}
 	.catalog-range legend,
 	.catalog-facet summary {
@@ -323,16 +355,6 @@ const controls = catalogFilterOrder(order).flatMap((key) => {
 		gap: 0.75rem;
 		padding: 1rem;
 	}
-	.catalog-clear {
-		border: 0;
-		background: transparent;
-		text-decoration: underline;
-		cursor: pointer;
-	}
-	.catalog-clear:disabled {
-		opacity: 0.5;
-		cursor: default;
-	}
 	@media (max-width: 1023px) {
 		.catalog-filter-panel {
 			position: fixed;
@@ -371,7 +393,7 @@ const controls = catalogFilterOrder(order).flatMap((key) => {
 	}
 	@media (min-width: 1024px) {
 		.catalog-filter-backdrop,
-		.catalog-filter-actions .btn {
+		.catalog-filter-actions {
 			display: none !important;
 		}
 	}

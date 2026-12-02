@@ -55,65 +55,43 @@ const panelId = `catalog-filters-${randomUUID()}`;
 	x-cloak
 >
 	<div class:list={[sidebar && 'lg:grid grid-cols-12 gap-5 mb-10 md:mb-14']}>
-		{
-			sidebar && (
-				<div class="col-span-3 min-w-0">
-					<CatalogFilterPanel id={panelId} order={filterOrder} showCity={showCity} />
-				</div>
-			)
-		}
+		{sidebar && (
+			<div class="col-span-3 min-w-0">
+				<CatalogFilterPanel
+					id={panelId}
+					order={filterOrder}
+					showCity={showCity}
+					showCondition={showCondition}
+				/>
+			</div>
+		)}
 		<div class:list={[sidebar && 'col-span-9 min-w-0']}>
 			<div class:list={[!sidebar && 'section-grid']}>
 				<div class="catalog-context">
-					{
-						showCity && !sidebar && (
-							<label
-								class="catalog-city"
-								x-show="fieldExists('city')"
+					{showCity && !sidebar && (
+						<label
+							class="catalog-city"
+							x-show="fieldExists('city')"
+						>
+							Город
+							<select
+								aria-label="Город"
+								x-bind:value="state.filters.city[0] || ''"
+								@change="setSingle('city', $event.target.value)"
 							>
-								Город
-								<select
-									aria-label="Город"
-									x-bind:value="state.filters.city[0] || ''"
-									@change="setSingle('city', $event.target.value)"
+								<option value="">Любой город</option>
+								<template
+									x-for="option in facet('city')"
+									x-bind:key="option.value"
 								>
-									<option value="">Любой город</option>
-									<template
-										x-for="option in facet('city')"
-										x-bind:key="option.value"
-									>
-										<option
-											x-bind:value="option.value"
-											x-text="option.label+' ('+option.count+')'"
-										/>
-									</template>
-								</select>
-							</label>
-						)
-					}
-					{
-						showCondition && (
-							<div
-								class="catalog-condition"
-								role="group"
-								aria-label="Состояние автомобиля"
-							>
-								{[
-									['', 'Все'],
-									['new', 'Новые'],
-									['used', 'С пробегом'],
-								].map(([value, label]) => (
-									<button
-										type="button"
-										x-bind:aria-pressed={`(state.filters.condition[0] || '') === '${value}'`}
-										@click={`setSingle('condition', '${value}')`}
-									>
-										{label}
-									</button>
-								))}
-							</div>
-						)
-					}
+									<option
+										x-bind:value="option.value"
+										x-text="option.label+' ('+option.count+')'"
+									/>
+								</template>
+							</select>
+						</label>
+					)}
 				</div>
 				<p
 					class="catalog-total"
@@ -125,52 +103,61 @@ const panelId = `catalog-filters-${randomUUID()}`;
 				</p>
 				<div class="catalog-toolbar">
 					<CarsSortSelect />
-					{
-						sidebar && (
-							<button
-								type="button"
-								class="btn white lg:hidden!"
-								aria-controls={panelId}
-								x-bind:aria-expanded="filtersOpen"
-								@click="openFilters($event.currentTarget)"
-							>
-								Параметры{' '}
-								<span
-									x-show="activeCount"
-									x-text="'('+activeCount+')'"
-								/>
-							</button>
-						)
-					}
-				</div>
-				<div
-					class="catalog-active"
-					x-show="activeCount"
-					x-cloak
-					aria-label="Выбранные параметры"
-				>
-					<template
-						x-for="chip in chips()"
-						x-bind:key="chip.id"
-					>
+					{sidebar && (
 						<button
 							type="button"
-							@click="removeChip(chip)"
-							x-bind:aria-label="'Убрать '+chip.label"
-							><span x-text="chip.label"></span> ×</button
+							class="btn white lg:hidden!"
+							aria-controls={panelId}
+							x-bind:aria-expanded="filtersOpen"
+							@click="openFilters($event.currentTarget)"
 						>
-					</template>
-					<button
-						type="button"
-						class="catalog-active-clear"
-						@click="clearFilters()"
-						>Сбросить всё</button
-					>
+							Параметры{' '}
+							<span
+								x-show="activeCount"
+								x-text="'('+activeCount+')'"
+							/>
+						</button>
+					)}
 				</div>
-				{!sidebar && <CompactCatalogFilters />}
+				{!sidebar && (
+					<CompactCatalogFilters showCondition={showCondition} />
+				)}
 			</div>
 			<slot name="promotion" />
 			<div class:list={[!sidebar && 'section-grid']}>
+				<div
+					class="catalog-applied"
+					role="region"
+					aria-label="Применённые фильтры"
+					data-catalog-applied
+					x-show="activeCount"
+					x-cloak
+				>
+					<div class="catalog-applied-heading">
+						<strong>Применённые фильтры</strong>
+						<button
+							type="button"
+							class="catalog-active-clear"
+							@click="clearFilters()"
+						>
+							Сбросить всё
+						</button>
+					</div>
+					<div class="catalog-active">
+						<template
+							x-for="chip in chips()"
+							x-bind:key="chip.id"
+						>
+							<button
+								type="button"
+								@click="removeChip(chip)"
+								x-bind:aria-label="'Убрать '+chip.label"
+							>
+								<span x-text="chip.label"></span> ×
+							</button>
+						</template>
+					</div>
+				</div>
 				<CatalogResults
 					cars={cars}
 					path={path}
@@ -207,23 +194,6 @@ const panelId = `catalog-filters-${randomUUID()}`;
 		min-width: 12rem;
 		max-width: 100%;
 	}
-	.catalog-condition {
-		display: flex;
-		gap: 0.25rem;
-		background: var(--color-gray-100);
-		padding: 0.25rem;
-	}
-	.catalog-condition button {
-		padding: 0.65rem 1rem;
-		border: 0;
-		cursor: pointer;
-		background: transparent;
-		color: var(--color-gray-800);
-	}
-	.catalog-condition button[aria-pressed='true'] {
-		background: var(--catalog-active-bg, var(--color-accent-500));
-		color: var(--catalog-active-text, white);
-	}
 	.catalog-total {
 		padding-bottom: 1rem;
 		border-bottom: 1px solid var(--color-gray-200);
@@ -242,6 +212,16 @@ const panelId = `catalog-filters-${randomUUID()}`;
 		gap: 0.5rem;
 		padding-block: 1rem;
 	}
+	.catalog-applied {
+		margin-top: 1rem;
+	}
+	.catalog-applied-heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
 	.catalog-active button {
 		background: var(--color-gray-100);
 		color: var(--color-gray-900);
@@ -250,14 +230,11 @@ const panelId = `catalog-filters-${randomUUID()}`;
 		font-size: 0.85rem;
 		cursor: pointer;
 	}
-	.catalog-active .catalog-active-clear {
+	.catalog-active-clear {
 		background: none;
-		border-color: transparent;
+		border: 0;
+		padding: 0.4rem 0;
 		text-decoration: underline;
-	}
-	@media (max-width: 639px) {
-		.catalog-condition button {
-			padding: 0.6rem 0.75rem;
-		}
+		cursor: pointer;
 	}
 </style>

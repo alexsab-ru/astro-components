@@ -52,6 +52,7 @@ export function createCatalogController(
 		_ownsLock: false,
 		_frame: null,
 		_destroyed: false,
+		_revealPending: false,
 		get current() {
 			return this.state.sort;
 		},
@@ -164,9 +165,42 @@ export function createCatalogController(
 			this.state.ranges[key] = number === null ? '' : String(number);
 			this.changed();
 		},
-		changed() {
+		changed(revealResults = true) {
 			this.limit = pageSize;
 			this.refresh(true);
+			if (revealResults) this.scheduleAppliedReveal();
+		},
+		scheduleAppliedReveal() {
+			const reveal = () => this.revealAppliedFilters();
+			if (this.$nextTick) this.$nextTick(reveal);
+			else queueMicrotask(reveal);
+		},
+		revealAppliedFilters() {
+			if (
+				this._destroyed ||
+				!this.activeCount ||
+				this._results.length > pageSize
+			) {
+				this._revealPending = false;
+				return;
+			}
+			if (this.filtersOpen) {
+				this._revealPending = true;
+				return;
+			}
+			this._revealPending = false;
+			const applied = this._root.querySelector('[data-catalog-applied]');
+			if (!applied || !applied.getClientRects().length) return;
+			const header =
+				this._root.ownerDocument.querySelector('.header-wrapper');
+			const offset =
+				Math.max(0, header?.getBoundingClientRect().bottom || 0) + 16;
+			const top = applied.getBoundingClientRect().top;
+			if (top < offset)
+				this._window.scrollTo({
+					top: Math.max(0, this._window.scrollY + top - offset),
+					behavior: 'auto',
+				});
 		},
 		sortBy(value) {
 			if (
@@ -175,7 +209,7 @@ export function createCatalogController(
 			)
 				return;
 			this.state.sort = value;
-			this.changed();
+			this.changed(false);
 		},
 		clearFilters() {
 			const sort = this.state.sort;
@@ -357,6 +391,7 @@ export function createCatalogController(
 					'overflow-hidden'
 				);
 			this._ownsLock = false;
+			if (this._revealPending) this.scheduleAppliedReveal();
 		},
 		destroy() {
 			this._destroyed = true;

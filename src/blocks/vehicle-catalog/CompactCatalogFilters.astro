@@ -1,44 +1,92 @@
 ---
-const { fields = ['brand', 'model', 'year'] } = Astro.props;
+import { CATALOG_CONDITIONS } from './catalog.js';
+const { fields = ['brand', 'model', 'year'], showCondition = false } =
+	Astro.props;
 ---
 
 <div class="catalog-compact-filters">
-	{
-		fields.map((key) => (
-			<div
-				class="catalog-compact-group"
-				x-show={
-					key === 'brand'
-						? "facet('brand', false).length > 1 || state.filters.brand.length"
-						: `fieldExists('${key}')`
-				}
-			>
-				<template
-					x-for={`option in facet('${key}', false)`}
-					x-bind:key="option.value"
-				>
-					<label
-						class="catalog-pill"
-						x-show={
-							key === 'brand'
-								? 'true'
-								: `option.count > 0 || selected('${key}', option.value)`
-						}
-					>
+	{showCondition && (
+		<fieldset
+			class="catalog-compact-condition"
+			data-catalog-filter="condition"
+			x-show="fieldExists('condition')"
+		>
+			<legend>Состояние автомобиля</legend>
+			<div>
+				{CATALOG_CONDITIONS.map(({ value, label }) => (
+					<label>
 						<input
 							type="checkbox"
-							x-bind:value="option.value"
-							x-bind:checked={`selected('${key}', option.value)`}
-							@change={`toggle('${key}', option.value)`}
+							value={value}
+							data-catalog-condition={value}
+							x-bind:checked={`selected('condition', '${value}')`}
+							@change={`toggle('condition', '${value}')`}
 						/>
-						<span x-text="option.label" />
+						<span>{label}</span>
 					</label>
-				</template>
+				))}
 			</div>
-		))
-	}
+		</fieldset>
+	)}
+	{fields.map((key) => (
+		<div
+			class="catalog-compact-group"
+			x-show={
+				key === 'brand'
+					? "facet('brand', false).length > 1 || state.filters.brand.length"
+					: `fieldExists('${key}')`
+			}
+		>
+			<template
+				x-for={`option in facet('${key}', false)`}
+				x-bind:key="option.value"
+			>
+				<label
+					class="catalog-pill"
+					x-show={
+						key === 'brand'
+							? 'true'
+							: `option.count > 0 || selected('${key}', option.value)`
+					}
+				>
+					<input
+						type="checkbox"
+						x-bind:value="option.value"
+						x-bind:checked={`selected('${key}', option.value)`}
+						@change={`toggle('${key}', option.value)`}
+					/>
+					<span x-text="option.label" />
+				</label>
+			</template>
+		</div>
+	))}
 </div>
 <style>
+	.catalog-compact-condition {
+		border: 0;
+		padding: 1rem 0;
+		margin: 0;
+	}
+	.catalog-compact-condition legend {
+		font-weight: 600;
+	}
+	.catalog-compact-condition > div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+	.catalog-compact-condition label {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+		min-height: 2.75rem;
+		cursor: pointer;
+	}
+	.catalog-compact-condition input {
+		accent-color: var(--color-accent-500);
+		width: 1rem;
+		height: 1rem;
+	}
 	.catalog-compact-group {
 		display: flex;
 		flex-wrap: wrap;

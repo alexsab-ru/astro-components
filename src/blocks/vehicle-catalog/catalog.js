@@ -68,6 +68,7 @@ export const CATALOG_SORTS = [
 
 export const CATALOG_FILTER_ORDER = [
 	'city',
+	'condition',
 	'dealer',
 	'price',
 	'brand',
@@ -87,14 +88,23 @@ export const CATALOG_FILTER_ORDER = [
 	'availability',
 ];
 
+export const CATALOG_CONDITIONS = [
+	{ value: 'new', label: 'Новые' },
+	{ value: 'used', label: 'С пробегом' },
+];
+
 /** A partial order moves named fields first; remaining fields stay available. */
 export function catalogFilterOrder(order = []) {
-	return [
-		...new Set([
-			...(Array.isArray(order) ? order : []),
-			...CATALOG_FILTER_ORDER,
-		]),
-	].filter((key) => CATALOG_FILTER_ORDER.includes(key));
+	const requested = Array.isArray(order) ? order : [];
+	const keys = [...new Set([...requested, ...CATALOG_FILTER_ORDER])].filter(
+		(key) => CATALOG_FILTER_ORDER.includes(key)
+	);
+	// Existing site orders predate this field; place it after city unless explicitly ordered.
+	if (!requested.includes('condition')) {
+		keys.splice(keys.indexOf('condition'), 1);
+		keys.splice(keys.indexOf('city') + 1, 0, 'condition');
+	}
+	return keys;
 }
 
 export const catalogText = (value) =>

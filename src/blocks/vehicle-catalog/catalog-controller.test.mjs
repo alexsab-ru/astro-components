@@ -3,9 +3,68 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createCatalogController } from './catalog-controller.js';
 
+test('condition checkboxes combine by OR and chips remove only their own condition or range', () => {
+	const { dom, make } = setup();
+	const vm = make('first');
+	vm.toggle('condition', 'new');
+	assert.equal(vm.total, 2);
+	vm.toggle('condition', 'used');
+	assert.equal(vm.total, 4);
+	vm.setRange('price_min', '999');
+	assert.equal(vm.total, 0);
+	vm.removeChip(vm.chips().find((chip) => chip.key === 'price_min'));
+	assert.equal(vm.total, 4);
+	vm.removeChip(
+		vm
+			.chips()
+			.find((chip) => chip.key === 'condition' && chip.value === 'new')
+	);
+	assert.equal(vm.total, 2);
+	assert.deepEqual(vm.state.filters.condition, ['used']);
+	vm.sortBy('price_down');
+	vm.clearFilters();
+	assert.equal(vm.current, 'price_down');
+	assert.equal(vm.activeCount, 0);
+	assert.equal(vm.total, 4);
+	vm.destroy();
+	dom.window.close();
+});
+
+test('a short or empty result reveals applied filters only when above the viewport, after the drawer closes', async () => {
+	const { dom, make } = setup();
+	const vm = make('first');
+	const applied = dom.window.document.createElement('div');
+	applied.setAttribute('data-catalog-applied', '');
+	vm._root.prepend(applied);
+	applied.getClientRects = () => [{ height: 60 }];
+	applied.getBoundingClientRect = () => ({ top: -400 });
+	Object.defineProperty(dom.window, 'scrollY', { value: 700 });
+	const scrolls = [];
+	dom.window.scrollTo = (options) => scrolls.push(options);
+	vm.filtersOpen = true;
+	vm.setRange('price_min', '999');
+	await Promise.resolve();
+	assert.equal(vm.total, 0);
+	assert.equal(scrolls.length, 0);
+	assert.equal(vm._revealPending, true);
+	vm.closeFilters();
+	await Promise.resolve();
+	assert.equal(scrolls.length, 1);
+	assert.equal(scrolls[0].top, 284);
+	applied.getBoundingClientRect = () => ({ top: 100 });
+	vm.toggle('condition', 'used');
+	await Promise.resolve();
+	assert.equal(scrolls.length, 1, 'visible filters must not move the page');
+	vm.clearFilters();
+	await Promise.resolve();
+	assert.equal(scrolls.length, 1);
+	vm.destroy();
+	dom.window.close();
+});
+
 function setup(config = {}) {
 	const dom = new JSDOM(
-		`<div id="first"><div class="car-list">${['A', 'B', 'A', 'C'].map((brand, i) => `<div class="car-item" data-brand="${brand}" data-model="M${i}" data-price="${100 + i}" data-total="1" data-order="${i}"></div>`).join('')}</div></div><div id="second"><div class="car-list"><div class="car-item" data-brand="B" data-model="Other" data-price="1" data-total="2"></div></div></div>`,
+		`<div id="first"><div class="car-list">${['A', 'B', 'A', 'C'].map((brand, i) => `<div class="car-item" data-brand="${brand}" data-model="M${i}" data-condition="${i % 2 ? 'used' : 'new'}" data-price="${100 + i}" data-total="1" data-order="${i}"></div>`).join('')}</div></div><div id="second"><div class="car-list"><div class="car-item" data-brand="B" data-model="Other" data-price="1" data-total="2"></div></div></div>`,
 		{
 			url: 'https://example.test/cars/?utm_source=fixture',
 			pretendToBeVisual: true,
