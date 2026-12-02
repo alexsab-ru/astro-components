@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createCatalogController } from './catalog-controller.js';
 
+test('condition chips keep Russian labels when the selected category has no inventory', () => {
+	const { dom, make } = setup();
+	dom.window.document.querySelector('#second .car-item').dataset.condition = 'new';
+	const vm = make('second');
+	vm.toggle('condition', 'used');
+	assert.equal(vm.total, 0);
+	assert.equal(vm.chips()[0].label, 'Состояние: С пробегом');
+	vm.removeChip(vm.chips()[0]);
+	assert.equal(vm.total, 2);
+	vm.toggle('condition', 'new');
+	assert.equal(vm.chips()[0].label, 'Состояние: Новые');
+	vm.destroy();
+	dom.window.close();
+});
+
 test('condition checkboxes combine by OR and chips remove only their own condition or range', () => {
 	const { dom, make } = setup();
 	const vm = make('first');
