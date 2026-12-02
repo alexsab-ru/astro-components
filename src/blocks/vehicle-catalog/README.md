@@ -59,7 +59,8 @@ year, run, volume, power, engine, drive, fuel, gearbox, body, seats, availabilit
 отключает кредитные CTA на всём сайте. Фон/бордер «Подробнее» задаются темой
 кнопок (`--color-button-bg`, `--color-button-bg-hover`); для /cars/ сохранён
 класс `.car-catalog-details`, включая переопределение avtosalon2000.
-Белый текст карточной кнопки пока задан классом `text-white!`.
+Текст «Подробнее» наследует `--color-button-text` и
+`--color-button-text-hover` из темы, без принудительного белого цвета.
 
 Или используйте адаптер непосредственно:
 
