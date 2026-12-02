@@ -92,11 +92,11 @@ filterLayout выбирает compact/expanded, cardLayout — flex/grid; fullBl
 - кузов, коробка, привод, тип двигателя, места, наличие;
 - город, дилер и новые/с пробегом.
 
-Схема коллекций сохраняет engine, enginePower/engine_power, drive, fuel/engineType,
+Схема коллекций сохраняет engine, enginePower/engine_power, drive/drive_type, fuel/engineType,
 gearboxType/gearbox/transmission, engine_volume/volume, engine_capacity/displacement,
 seats/seats_count, city/dealer_city, dealer_name/dealer/dealer_id,
 salon/salon_name/salon_id и condition. Дополнительные поля необязательны.
-engine_volume/volume и ведущая цифра engine — литры; engine_capacity/displacement —
+engine_volume/volume и ведущая цифра engine (или modification_id при отсутствии engine) — литры; engine_capacity/displacement —
 кубические сантиметры. Неправдоподобный объём не становится характеристикой.
 
 Город берётся из записи, затем из однозначно найденного салона. Единственный
