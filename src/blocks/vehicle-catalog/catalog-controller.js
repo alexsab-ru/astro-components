@@ -2,6 +2,7 @@ import { createFocusTrap } from 'focus-trap';
 import { declOfNums } from '../../js/utils/numbers.format.js';
 import {
 	CATALOG_FACETS,
+	CATALOG_CONDITIONS,
 	CATALOG_RANGES,
 	CATALOG_SORTS,
 	catalogRecord,
@@ -238,11 +239,14 @@ export function createCatalogController(
 						key,
 						value.includes('::')
 					).find((o) => o.value === value);
+					const fallbackLabel = key === 'condition'
+						? CATALOG_CONDITIONS.find((item) => item.value === value)?.label
+						: '';
 					chips.push({
 						id: `${key}:${value}`,
 						key,
 						value,
-						label: `${label}: ${option?.label || value}`,
+						label: `${label}: ${option?.label || fallbackLabel || value}`,
 					});
 				}
 			for (const range of CATALOG_RANGES)
