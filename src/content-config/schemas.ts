@@ -51,6 +51,7 @@ export const vehicleSchema = z.object({
 	volume: z.union([z.string(), z.number()]).nullish(),
 	power: z.union([z.string(), z.number()]).nullish(),
 	drive: z.string().nullish(),
+	drive_type: z.string().nullish(),
 	fuel: z.string().nullish(),
 	engineType: z.string().nullish(),
 	engine_type: z.string().nullish(),

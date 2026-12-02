@@ -61,7 +61,9 @@ export function carCatalogData(
 	const cc = numberWithUnit(data.engine_capacity ?? data.displacement);
 	const explicitVolume = data.engine_volume ?? data.volume;
 	const volume =
-		cc !== null ? cc / 1000 : numberWithUnit(explicitVolume ?? engine);
+		cc !== null
+			? cc / 1000
+			: numberWithUnit(explicitVolume ?? (engine || data.modification_id));
 	return {
 		brand: catalogText(data.mark_id),
 		model: catalogText(data.folder_id),
@@ -70,7 +72,7 @@ export function carCatalogData(
 		engine: catalogValue(engine)
 			? `${engine}${power === null ? '' : ` (${power} л.с.)`}`
 			: '',
-		drive: catalogText(data.drive),
+		drive: catalogText(data.drive || data.drive_type),
 		fuel: catalogText(data.fuel || data.engineType || data.engine_type),
 		gearbox: catalogText(
 			data.gearboxType || data.gearbox || data.transmission
