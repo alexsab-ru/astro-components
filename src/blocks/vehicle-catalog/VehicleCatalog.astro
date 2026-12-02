@@ -106,7 +106,7 @@ const panelId = `catalog-filters-${randomUUID()}`;
 					{sidebar && (
 						<button
 							type="button"
-							class="btn white lg:hidden!"
+							class="btn px-4! py-2! min-h-11 lg:hidden!"
 							aria-controls={panelId}
 							x-bind:aria-expanded="filtersOpen"
 							@click="openFilters($event.currentTarget)"
@@ -195,6 +195,7 @@ const panelId = `catalog-filters-${randomUUID()}`;
 		max-width: 100%;
 	}
 	.catalog-total {
+		margin: 0;
 		padding-bottom: 1rem;
 		border-bottom: 1px solid var(--color-gray-200);
 	}
@@ -204,6 +205,7 @@ const panelId = `catalog-filters-${randomUUID()}`;
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 1rem;
+		padding-top: 1rem;
 		margin-bottom: 1rem;
 	}
 	.catalog-active {
