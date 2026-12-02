@@ -1,17 +1,21 @@
 ---
 ---
 <script>
+import { filterUtmScripts } from './filter-utm-scripts';
+
 (function() {
+    const settings = document.getElementById('settings_json');
+    const scriptSettings = settings?.textContent ? JSON.parse(settings.textContent) : {};
+    if (settings?.textContent) window._dp = scriptSettings;
+
     const e = document.querySelector("#scripts_json");
 
     var scripts_json = {};
     if (e && e.textContent) {
-        scripts_json = JSON.parse(e.textContent)
-    }
-
-    const e2 = document.querySelector("#settings_json");
-    if (e2 && e2.textContent) {
-        window._dp = JSON.parse(e2.textContent)
+        scripts_json = JSON.parse(e.textContent);
+        if (import.meta.env.PROD && filterUtmScripts(scripts_json, scriptSettings.utm_filter_keywords)) {
+            e.textContent = JSON.stringify(scripts_json);
+        }
     }
 
     // Check if analytics were already loaded in this session
