@@ -3,28 +3,29 @@ import { isRouteDisabled, SITE_NOT_FOUND_PATH } from '@/js/utils/siteRoutes';
 if (isRouteDisabled('/cars/')) {
 	return Astro.rewrite(SITE_NOT_FOUND_PATH);
 }
-import CarsListLayout from "@/layouts/CarsListLayout.astro";
+import CarsListLayout from '@/layouts/CarsListLayout.astro';
 import { getSafeCollection } from '@/js/utils/safeContent';
 import settings from '@/data/site/settings.json';
 const { site_name, brand, legal_city_where } = settings;
 import CarsList from '@/blocks/cars/CarsList.astro';
 import SeoText from '@/blocks/seo-text/SeoText.astro';
 import { filterVisibleCars } from '@/js/utils/car';
-const rawCars = await getSafeCollection("cars");
+const catalog = (settings as any).cars_catalog || {};
+const rawCars = await getSafeCollection('cars');
 let cars: any, image: string;
-import { getRandomInt } from "@/js/utils/numbers.format";
+import { getRandomInt } from '@/js/utils/numbers.format';
 if (rawCars && rawCars.length > 0) {
 	cars = filterVisibleCars(rawCars);
 	// Проверяем что есть автомобили после фильтрации и что у них есть данные
 	if (cars.length > 0 && cars[0]?.data) {
 		image = cars[getRandomInt(0, cars.length)].data.image;
 	} else {
-		image = "";
+		image = '';
 	}
 } else {
-	image = "";
+	image = '';
 }
-export const breadcrumb = { name: "Авто в наличии", href: "/cars/" };
+export const breadcrumb = { name: 'Авто в наличии', href: '/cars/' };
 ---
 
 <CarsListLayout
@@ -32,15 +33,37 @@ export const breadcrumb = { name: "Авто в наличии", href: "/cars/" }
 	title={`Автомобили в наличии | ${site_name}`}
 	description={`Автомобили ${brand} в наличии в ${legal_city_where} у официального дилера. Уточняйте комплектации, цены и сроки, записывайтесь на тест-драйв онлайн или по телефону.`}
 	breadcrumb={[breadcrumb]}
-	image={image ? image : ""}
+	image={image ? image : ''}
 	backLink={true}
 >
 	{
-		cars?.length ? (
-			<CarsList cars={cars} collection="cars" path="/cars/" />
+		cars?.length || catalog.include_used === true ? (
+			<CarsList
+				cars={cars}
+				collection="cars"
+				path="/cars/"
+				filterLayout={
+					catalog.filter_layout === 'expanded'
+						? 'expanded'
+						: 'compact'
+				}
+				cardLayout={catalog.card_layout === 'grid' ? 'grid' : 'flex'}
+				filterOrder={catalog.filter_order}
+				includeUsed={catalog.include_used === true}
+				showCity={catalog.show_city === true}
+				showCondition={
+					catalog.show_condition === true ||
+					catalog.include_used === true
+				}
+			/>
 		) : (
-			<div class="section-grid"><p>Скоро здесь появится список новых автомобилей.</p></div>
+			<div class="section-grid">
+				<p>Скоро здесь появится список новых автомобилей.</p>
+			</div>
 		)
 	}
-	<SeoText mdx="cars" noPadding />
+	<SeoText
+		mdx="cars"
+		noPadding
+	/>
 </CarsListLayout>

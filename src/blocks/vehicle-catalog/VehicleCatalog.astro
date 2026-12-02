@@ -1,0 +1,242 @@
+---
+import CarsSortSelect from '@/blocks/cars/CarsSortSelect.astro';
+import { randomUUID } from 'node:crypto';
+import CompactCatalogFilters from './CompactCatalogFilters.astro';
+import CatalogFilterPanel from './CatalogFilterPanel.astro';
+import CatalogResults from './CatalogResults.astro';
+
+export interface Props {
+	cars: any[];
+	filterLayout?: 'compact' | 'expanded';
+	filterOrder?: string[];
+	cardLayout?: 'flex' | 'grid';
+	path?: string;
+	phone?: string;
+	modelLinks?: boolean;
+	showCity?: boolean;
+	showCondition?: boolean;
+	fullBleed?: boolean;
+	pageSize?: number;
+	autoLoad?: boolean;
+	syncUrl?: boolean;
+	queryPrefix?: string;
+}
+const {
+	cars = [],
+	filterLayout = 'compact',
+	filterOrder,
+	cardLayout = 'flex',
+	path = '/cars/',
+	phone,
+	modelLinks = false,
+	showCity = false,
+	showCondition = false,
+	fullBleed = true,
+	pageSize = 8,
+	autoLoad = true,
+	syncUrl = true,
+	queryPrefix = '',
+} = Astro.props;
+const config = JSON.stringify({
+	pageSize,
+	autoLoad,
+	syncUrl,
+	queryPrefix,
+	qualifiedModels: filterLayout === 'expanded',
+});
+const sidebar = filterLayout === 'expanded';
+const panelId = `catalog-filters-${randomUUID()}`;
+---
+
+<div
+	data-vehicle-catalog
+	data-catalog-layout={filterLayout}
+	x-data={`vehicleCatalog(${config})`}
+	x-cloak
+>
+	<div class:list={[sidebar && 'lg:grid grid-cols-12 gap-5 mb-10 md:mb-14']}>
+		{sidebar && (
+			<div class="col-span-3 min-w-0">
+				<CatalogFilterPanel
+					id={panelId}
+					order={filterOrder}
+					showCity={showCity}
+					showCondition={showCondition}
+				/>
+			</div>
+		)}
+		<div class:list={[sidebar && 'col-span-9 min-w-0']}>
+			<div class:list={[!sidebar && 'section-grid']}>
+				<div class="catalog-context">
+					{showCity && !sidebar && (
+						<label
+							class="catalog-city"
+							x-show="fieldExists('city')"
+						>
+							Город
+							<select
+								aria-label="Город"
+								x-bind:value="state.filters.city[0] || ''"
+								@change="setSingle('city', $event.target.value)"
+							>
+								<option value="">Любой город</option>
+								<template
+									x-for="option in facet('city')"
+									x-bind:key="option.value"
+								>
+									<option
+										x-bind:value="option.value"
+										x-text="option.label+' ('+option.count+')'"
+									/>
+								</template>
+							</select>
+						</label>
+					)}
+				</div>
+				<p
+					class="catalog-total"
+					role="status"
+					aria-live="polite"
+					x-text="`${total} ${catalogNoun(total)}`"
+				>
+					{cars.length} автомобилей
+				</p>
+				<div class="catalog-toolbar">
+					<CarsSortSelect />
+					{sidebar && (
+						<button
+							type="button"
+							class="btn px-4! py-2! min-h-11 lg:hidden!"
+							aria-controls={panelId}
+							x-bind:aria-expanded="filtersOpen"
+							@click="openFilters($event.currentTarget)"
+						>
+							Параметры{' '}
+							<span
+								x-show="activeCount"
+								x-text="'('+activeCount+')'"
+							/>
+						</button>
+					)}
+				</div>
+				{!sidebar && (
+					<CompactCatalogFilters showCondition={showCondition} />
+				)}
+			</div>
+			<slot name="promotion" />
+			<div class:list={[!sidebar && 'section-grid']}>
+				<div
+					class="catalog-applied"
+					role="region"
+					aria-label="Применённые фильтры"
+					data-catalog-applied
+					x-show="activeCount"
+					x-cloak
+				>
+					<div class="catalog-applied-heading">
+						<strong>Применённые фильтры</strong>
+						<button
+							type="button"
+							class="catalog-active-clear"
+							@click="clearFilters()"
+						>
+							Сбросить всё
+						</button>
+					</div>
+					<div class="catalog-active">
+						<template
+							x-for="chip in chips()"
+							x-bind:key="chip.id"
+						>
+							<button
+								type="button"
+								@click="removeChip(chip)"
+								x-bind:aria-label="'Убрать '+chip.label"
+							>
+								<span x-text="chip.label"></span> ×
+							</button>
+						</template>
+					</div>
+				</div>
+				<CatalogResults
+					cars={cars}
+					path={path}
+					phone={phone}
+					modelLinks={modelLinks}
+					layout={cardLayout}
+					fullBleed={fullBleed}
+				/>
+			</div>
+		</div>
+	</div>
+</div>
+<style>
+	.catalog-context {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		gap: 1.5rem;
+		margin-bottom: 1rem;
+	}
+	.catalog-context:empty {
+		display: none;
+	}
+	.catalog-city {
+		display: grid;
+		gap: 0.4rem;
+		font-size: 0.9rem;
+	}
+	.catalog-city select {
+		background: white;
+		color: var(--color-gray-900);
+		border: 1px solid var(--color-gray-300);
+		padding: 0.65rem;
+		min-width: 12rem;
+		max-width: 100%;
+	}
+	.catalog-total {
+		margin: 0;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--color-gray-200);
+	}
+	.catalog-toolbar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 1rem;
+		padding-top: 1rem;
+		margin-bottom: 1rem;
+	}
+	.catalog-active {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding-block: 1rem;
+	}
+	.catalog-applied {
+		margin-top: 1rem;
+	}
+	.catalog-applied-heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+	.catalog-active button {
+		background: var(--color-gray-100);
+		color: var(--color-gray-900);
+		border: 1px solid var(--color-gray-300);
+		padding: 0.45rem 0.65rem;
+		font-size: 0.85rem;
+		cursor: pointer;
+	}
+	.catalog-active-clear {
+		background: none;
+		border: 0;
+		padding: 0.4rem 0;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+</style>

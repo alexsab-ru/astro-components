@@ -1,0 +1,114 @@
+---
+import { CATALOG_CONDITIONS } from './catalog.js';
+const { fields = ['brand', 'model', 'year'], showCondition = false } =
+	Astro.props;
+---
+
+<div class="catalog-compact-filters">
+	{showCondition && (
+		<fieldset
+			class="catalog-compact-condition"
+			data-catalog-filter="condition"
+			x-show="fieldExists('condition')"
+		>
+			<legend class="sr-only">Состояние автомобиля</legend>
+			<div>
+				{CATALOG_CONDITIONS.map(({ value, label }) => (
+					<label class="catalog-pill">
+						<input
+							type="checkbox"
+							value={value}
+							data-catalog-condition={value}
+							x-bind:checked={`selected('condition', '${value}')`}
+							@change={`toggle('condition', '${value}')`}
+						/>
+						<span>{label}</span>
+					</label>
+				))}
+			</div>
+		</fieldset>
+	)}
+	{fields.map((key) => (
+		<div
+			class="catalog-compact-group"
+			x-show={
+				key === 'brand'
+					? "facet('brand', false).length > 1 || state.filters.brand.length"
+					: `fieldExists('${key}')`
+			}
+		>
+			<template
+				x-for={`option in facet('${key}', false)`}
+				x-bind:key="option.value"
+			>
+				<label
+					class="catalog-pill"
+					x-show={
+						key === 'brand'
+							? 'true'
+							: `option.count > 0 || selected('${key}', option.value)`
+					}
+				>
+					<input
+						type="checkbox"
+						x-bind:value="option.value"
+						x-bind:checked={`selected('${key}', option.value)`}
+						@change={`toggle('${key}', option.value)`}
+					/>
+					<span x-text="option.label" />
+				</label>
+			</template>
+		</div>
+	))}
+</div>
+<style>
+	.catalog-compact-condition {
+		border: 0;
+		padding: 1rem 0;
+		margin: 0;
+	}
+	.catalog-compact-condition > div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.catalog-compact-group {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding-block: 1rem;
+		border-top: 1px solid var(--color-gray-200);
+	}
+	.catalog-pill {
+		position: relative;
+		cursor: pointer;
+	}
+	.catalog-pill input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		clip-path: inset(50%);
+		overflow: hidden;
+	}
+	.catalog-pill span {
+		display: block;
+		padding: 0.5rem 1rem;
+		background: var(--color-gray-200);
+		border-radius: 0.375rem;
+		font-size: var(--catalog-filter-font-size, 1rem);
+	}
+	.catalog-pill input:checked + span {
+		background: var(--color-accent-500);
+		color: white;
+	}
+	.catalog-pill input:focus-visible + span {
+		outline: 2px solid var(--color-focus, #282828);
+		outline-offset: 3px;
+	}
+	@media (max-width: 639px) {
+		.catalog-pill span {
+			padding: 0.5rem;
+			font-size: 0.75rem;
+		}
+	}
+</style>

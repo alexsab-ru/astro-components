@@ -14,6 +14,7 @@ const url = slug ? slug : `${path}${car.id}/`;
 const catalogDetailsClass = Astro.url.pathname === '/cars/' ? 'car-catalog-details' : '';
 
 import { calculateCarPrice, findModelByCarData } from '@/js/utils/car';
+import { carCatalogAttributes } from '@/blocks/vehicle-catalog/entries';
 import { getModelBadgeData } from '@/js/utils/modelBadge';
 const carModel = findModelByCarData(car.data);
 const { image: badgeImage, alt: badgeAlt, classes: badgeClasses } = getModelBadgeData(carModel?.badge?.newCarsOnly && car.collection !== 'cars' ? null : carModel, 'carList');
@@ -33,17 +34,7 @@ const creditEnabled = isCreditEnabled(settings);
 
 <div
 	class={`car-item min-w-0 flex flex-col bg-white shadow-lg hover:shadow-md border border-gray-100 hover:border-gray-200 pb-3 xl:pb-4 relative ${className}`}
-	data-price={ price }
-	data-brand={ car.data.mark_id.replace(',', '') }
-	data-model={ car.data.folder_id.replace(',', '') }
-	data-color={ car.data?.color }
-	data-complectation={ car.data?.complectation_name }
-	data-engine={ `${car.data?.engine} (${car.data?.enginePower} л.с.)` }
-	data-drive={ car.data?.drive }
-	data-order={ car.data?.order }
-	data-year={ car.data?.year }
-	data-total={ car.data.total }
-	data-max-discount={ car.data?.max_discount }
+	{...carCatalogAttributes(car, { salons: salonsData, fallbackCity: settings.legal_city || '' })}
 	data-model-id={ car.data?.model_id }
 	{...rest}
 >

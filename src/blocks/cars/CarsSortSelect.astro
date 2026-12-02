@@ -1,38 +1,79 @@
 ---
+import { randomUUID } from 'node:crypto';
 import { Icon } from 'astro-icon/components';
+const menuId = `catalog-sort-${randomUUID()}`;
 ---
-<div class="flex items-center xs:gap-2 gap-4 xs:text-[10px] text-xs sm:text-base" x-data="sorting">
+
+<div
+	class="catalog-sort"
+	x-data="{sortOpen:false}"
+>
 	<span class="shrink-0">Сортировать по:</span>
-	<div 
-		class="relative min-w-[160px] xs:w-full sm:min-w-[250px] w-auto" 
-		@click.outside="open = false"
+	<div
+		class="catalog-sort-control"
+		@click.outside="sortOpen=false"
 	>
-		<span 
-			class="border py-1.5 sm:py-2 px-3 sm:px-4 cursor-pointer flex items-center justify-between gap-5 flex-nowrap outline-hidden" 
-			tabindex="-1" 
-			@click="open = !open" 
-			@keydown.escape="open = false">
-			<span x-text="value"></span>
-			<Icon 
-				name="mdi:chevron-down" 
-				class="text-xl transition-transform duration-300 origin-center"
-				:class="{'-rotate-180': open}" 
+		<button
+			type="button"
+			class="catalog-sort-trigger border py-2 px-3 sm:px-4 flex items-center justify-between gap-5 w-full text-left"
+			@click="sortOpen=!sortOpen"
+			@keydown.escape="sortOpen=false"
+			:aria-expanded="sortOpen"
+			aria-controls={menuId}
+		>
+			<span x-text="value"></span><Icon
+				name="mdi:chevron-down"
+				class="text-xl transition-transform"
+				:class="{'rotate-180':sortOpen}"
 			/>
-		</span>
-		<div 
-			class="absolute top-full left-0 min-w-fit w-full border bg-white shadow-xl z-60 overflow-y-auto transition-all duration-300 custom-scroll"
-			:class="open ? 'visible opacity-100 translate-y-0' : 'invisible opacity-0 -translate-y-2'"
+		</button>
+		<div
+			id={menuId}
+			class="absolute top-full left-0 min-w-fit w-full border bg-white shadow-xl z-60"
+			x-show="sortOpen"
 			x-cloak
 		>
-			<template x-for="option in options" :key="option.id">
-				<a 
-					href="#" 
-					class="block py-2 px-4 whitespace-nowrap transition-colors duration-300 hover:bg-gray-200 no-underline! text-black! text-xs! sm:text-base! mb-0!"
-					:class="{'bg-gray-200': option.id === current}"
-					@click.prevent="sortBy(option.id)"
+			<template
+				x-for="option in options"
+				:key="option.id"
+				><button
+					type="button"
+					class="block py-2 px-4 text-left whitespace-nowrap w-full text-black hover:bg-gray-200"
+					:class="{'bg-gray-200':option.id===current}"
+					@click="sortBy(option.id);sortOpen=false"
 					x-text="option.title"
-				></a>
-			</template>
+				></button></template
+			>
 		</div>
 	</div>
 </div>
+<style>
+	.catalog-sort {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		min-width: 0;
+		font-size: 1rem;
+		line-height: 1.4;
+	}
+	.catalog-sort-control {
+		position: relative;
+		width: 16rem;
+		max-width: 100%;
+		min-width: 0;
+	}
+	.catalog-sort-trigger {
+		min-height: 2.75rem;
+		font: inherit;
+	}
+	@media (max-width: 639px) {
+		.catalog-sort {
+			display: grid;
+			width: 100%;
+		}
+		.catalog-sort-control {
+			width: 100%;
+		}
+	}
+</style>

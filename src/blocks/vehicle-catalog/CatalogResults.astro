@@ -1,0 +1,75 @@
+---
+import CarsItem from '@/blocks/cars/CarsItem.astro';
+interface Props {
+	cars: any[];
+	path?: string;
+	phone?: string;
+	modelLinks?: boolean;
+	layout?: 'flex' | 'grid';
+	fullBleed?: boolean;
+}
+const {
+	cars = [],
+	path = '/cars/',
+	phone,
+	modelLinks = false,
+	layout = 'flex',
+	fullBleed = true,
+} = Astro.props;
+---
+
+<div
+	class:list={[
+		'car-list mb-10 lg:mb-20 last:mb-0 mt-5',
+		fullBleed && 'max-lg:full-bleed',
+		layout === 'grid'
+			? 'grid grid-cols-2 lg:grid-cols-3 gap-2 lg:gap-3'
+			: 'flex flex-wrap justify-start gap-1 sm:gap-2 lg:gap-3',
+	]}
+>
+	{cars.map((car) => (
+		<CarsItem
+			class={
+				layout === 'grid'
+					? ''
+					: 'w-[calc(50%-2px)] sm:w-[calc(33%-4px)] lg:w-[calc(24%-1px)]'
+			}
+			car={car}
+			path={car.catalogPath || path}
+			slug={modelLinks ? `/catalog/${car.slug}` : undefined}
+			totalShow={!modelLinks}
+			phone={phone}
+		/>
+	))}
+</div>
+{cars.length ? (
+	<div
+		x-show="!total"
+		class="catalog-no-results"
+		role="status"
+		x-cloak
+	>
+		<p>По выбранным параметрам ничего не найдено.</p>
+	</div>
+) : (
+	<p>Скоро здесь появится список автомобилей.</p>
+)}
+<div
+	class="text-center py-5"
+	x-show="hasMore"
+	x-cloak
+>
+	<button
+		type="button"
+		class="btn white"
+		@click="loadMore()"
+	>
+		Показать ещё
+	</button>
+</div>
+<style>
+	.catalog-no-results {
+		padding: 2rem 1rem;
+		text-align: center;
+	}
+</style>
