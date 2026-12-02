@@ -1,29 +1,7 @@
+@import './fonts/noto-sans.css';
+
 /* Forthing theme overrides using Tailwind v4 @theme variables.
    Map tokens to classes like text-accent-500, bg-accent-500, font-sans, etc. */
-
-@font-face {
-  font-family: "Neo Sans Cyr";
-  src: url("https://img.upspace.ru/fonts/belgee/NeoSansCyr-Light.woff2");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Neo Sans Cyr";
-  src: url("https://img.upspace.ru/fonts/belgee/NeoSansCyr-Regular.woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Neo Sans Cyr";
-  src: url("https://img.upspace.ru/fonts/belgee/NeoSansCyr-Medium.woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
 
 @theme {
   /* Colors - цветовая палитра Forthing */
@@ -31,18 +9,20 @@
   --color-dark-gray: #6c6d70;
   --color-red-500: #fe0525;
   
-  /* Accent colors - используется красная палитра Tailwind */
-  --color-accent-50: #fef2f2;
-  --color-accent-100: #fee2e2;
-  --color-accent-200: #fecaca;
-  --color-accent-300: #fca5a5;
-  --color-accent-400: #f87171;
-  --color-accent-500: #ef4444;
-  --color-accent-600: #dc2626;
-  --color-accent-700: #b91c1c;
-  --color-accent-800: #991b1b;
-  --color-accent-900: #7f1d1d;
-  --color-accent-950: #450a0a;
+  --color-accent-50: #f5f5f5;
+  --color-accent-100: #ebebeb;
+  --color-accent-200: #d9d9d9;
+  --color-accent-300: #b4b2b2;
+  --color-accent-400: #333333;
+  --color-accent-500: #1f1f1f;
+  --color-accent-600: #1c1c1c;
+  --color-accent-700: #1a1a1a;
+  --color-accent-800: #111111;
+  --color-accent-900: #0a0a0a;
+  --color-accent-950: #050505;
+
+  --color-button-bg: var(--color-black);
+  --color-header-button-bg: var(--color-button-bg);
 
   /* HEADER COLORS */
   --color-header-bg: var(--color-black);
@@ -56,10 +36,10 @@
 
   --logo-map-info-height: 1.5rem;
 
-  /* Fonts - используется шрифт Neo Sans Cyr */
-  --font-sans: "Neo Sans Cyr", Roboto, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  /* Fonts */
+  --font-sans: "Noto Sans", Roboto, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --font-heading: inherit;
-  --font-weight-heading-weight: 500;
-  --font-weight-weight-bold: 500;
+  --font-weight-heading-weight: 400;
+  --font-weight-weight-bold: 700;
 }
 

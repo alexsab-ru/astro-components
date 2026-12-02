@@ -1,0 +1,9 @@
+/* AVATR theme overrides for Tailwind v4.
+   Source: https://avatr-motors.ru/ */
+
+@theme {
+	--color-accent-500: #000000;
+	--color-accent-400: #3f3f3f;
+	--font-weight-heading-weight: 400;
+	--radius-btn: 2px;
+}

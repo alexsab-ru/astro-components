@@ -66,8 +66,8 @@
 
     /* LINKS & ICONS — как на tenet.ru: тёмный текст, светлеющий hover */
     --color-link: var(--color-brown-600);
-    --color-link-hover: var(--color-brown-400);
-    --color-phone-hover: var(--color-brown-400);
+    --color-link-hover: color-mix(in srgb, var(--color-brown-400) 95%, var(--color-black));
+    --color-phone-hover: var(--color-link-hover);
     --color-icon: var(--color-brown-400);
 
     /* Swiper Slider */

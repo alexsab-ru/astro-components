@@ -35,10 +35,10 @@
 
 @theme {
   /* Colors */
-  --color-accent-400: #83888b;
+  --color-accent-400: #505050;
   --color-accent-500: #626b6f;
   --color-accent-600: #626b6f;
-  --color-green-accent: #00caba;
+  --color-green-accent: #00cabf;
 
   --logo-map-info-height: 1.25rem;
 
@@ -53,6 +53,8 @@
   --breakpoint-2xl: 1536px;
 
   --spacing: 0.333rem;
+
+  --font-weight-heading-weight: 500;
 }
 
 @layer base {

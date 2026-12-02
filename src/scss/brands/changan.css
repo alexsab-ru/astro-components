@@ -27,6 +27,9 @@
   --color-accent-400: #f89435;
   --color-accent-500: #3c4650cc;
 
+  --color-button-bg-hover: #24272d;
+  --color-link-hover: var(--color-button-bg-hover);
+
   --color-header-border: var(--color-gray-300);
 
   --color-header-bg: var(--color-dark);
@@ -36,8 +39,8 @@
 
   --color-header-button-bg: var(--color-orange);
   --color-header-button-bg-hover: var(--color-white);
-  --color-header-button-text: var(--color-white);
-  --color-header-button-text-hover: var(--color-orange);
+  --color-header-button-text: #24272d;
+  --color-header-button-text-hover: #24272d;
 
   --color-header-menu-link-bg-hover: var(--color-orange-transparent);
 
@@ -48,6 +51,10 @@
   /* Fonts */
   --font-sans: ChangAnunitype, Roboto, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --font-heading: inherit;
+
+  --color-header-menu-link-text-hover: #24272d;
+  --font-weight-heading-weight: 400;
+  --radius-btn: 48px;
 }
 
 

@@ -28,7 +28,8 @@ function runMETRIKA(scripts_json_metrika) {
     });
     ym(94754424, 'params', {
         domain_region: window._dp.domain_region,
-        region: window._dp.region
+        region: window._dp.region,
+        ...(scripts_json_metrika.length === 0 && { utm_filtered: true })
     });
 }
 window._ym = runMETRIKA;

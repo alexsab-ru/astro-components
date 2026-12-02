@@ -55,6 +55,19 @@
   /* Fonts */
   --font-sans: Montserrat, Roboto, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --font-heading: inherit;
+
+  --color-button-bg: var(--color-black);
+  --color-button-bg-hover: #2e2d2d;
+  --color-header-button-bg: var(--color-button-bg);
+  --color-header-button-bg-hover: var(--color-button-bg-hover);
+  --color-header-menu-link-bg-hover: #2e2d2d;
+  --transparent-bg-hover-color: #2e2d2d;
+  --color-badge-text: var(--color-black);
+  --color-link: #2e2d2d;
+  --color-link-hover: var(--color-black);
+  --color-phone-hover: #2e2d2d;
+  --font-weight-heading-weight: 600;
+  --radius-btn: 90px;
 }
 
 

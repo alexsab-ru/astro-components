@@ -1,5 +1,5 @@
 /* Moskvich M theme overrides for Tailwind v4.
-   Source: https://moskvich-m.ru/ — Dembrandt and official CSS, 2026-09-07.
+   Dembrandt reference https://models.moskvich-m.alexsab.ru/ (2026-11-26).
    Fonts are served from the project CDN with cross-origin access enabled. */
 
 @font-face {
@@ -29,12 +29,17 @@
 	--color-grey-light: #f5f5f6;
 	--color-grey-neutral: #cbcccd;
 	--color-grey-medium: #c3c4c6;
-	--color-border: var(--color-grey-medium);
+	--color-border: var(--color-grey-neutral);
 	--color-background: var(--color-grey-light);
 
 	--color-header-bg: var(--color-grey-light);
 	--color-submenu-bg: var(--color-grey-light);
 	--color-header-border: color-mix(in srgb, var(--color-black) 10%, transparent);
+	--color-header-button-bg: var(--color-white);
+	--color-header-button-bg-hover: var(--color-grey-neutral);
+	--color-header-button-text: var(--color-black);
+	--color-header-button-text-hover: var(--color-black);
+	--color-link-hover: var(--color-link);
 	--transparent-bg-color: #070a12;
 	--footer-bg: #070a12;
 	--color-footer-phone-hover: var(--color-accent-red);

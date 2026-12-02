@@ -35,6 +35,8 @@
   /* Fonts */
   --font-sans: HarmonyOS, Roboto, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --font-heading: inherit;
+
+  --color-black: #0c0c0b;
 }
 
 

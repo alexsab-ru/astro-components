@@ -1,5 +1,5 @@
 /* Moskvich theme overrides for Tailwind v4.
-   Source: https://moskvich.ru/ — Dembrandt extraction and official CSS, 2026-09-07.
+   Dembrandt reference https://models.moskvich.alexsab.ru/ (2026-11-26).
    Montserrat is reused from the existing project CDN. */
 
 @font-face {
@@ -41,6 +41,9 @@
 	--color-accent-600: #ad0017;
 	--color-black: #241e20;
 	--color-border: #e4e5e7;
+	--color-header-border: var(--color-black);
+	--color-link: var(--color-black);
+	--color-link-hover: #000000;
 	--footer-bg: #241e20;
 
 	--font-sans: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';

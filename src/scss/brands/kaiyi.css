@@ -1,13 +1,38 @@
 /* Kaiyi theme overrides using Tailwind v4 @theme variables.
    Map tokens to classes like text-accent-500, bg-accent-500, etc. */
 
+@font-face {
+  font-family: 'Wix Madefor Text';
+  src: url('https://img.upspace.ru/fonts/WixMadeforText/WixMadeforText-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Wix Madefor Text';
+  src: url('https://img.upspace.ru/fonts/WixMadeforText/WixMadeforText-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Wix Madefor Text';
+  src: url('https://img.upspace.ru/fonts/WixMadeforText/WixMadeforText-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   /* Colors */
-  --color-accent-400: #f82b1e;
-  --color-accent-500: #d2251a;
-  --color-accent-600: #9f1c13;
+  --color-accent-400: #30363c;
+  --color-accent-500: #001b34;
+  --color-accent-600: #001b34;
 
-  /* Using base font configuration */
+  --font-sans: "Wix Madefor Text", Roboto, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-weight-heading-weight: 500;
 }
 
 

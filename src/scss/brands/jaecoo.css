@@ -43,6 +43,11 @@
   /* Fonts */
   --font-sans: Dopis, Roboto, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --font-heading: inherit;
+
+  --color-button-bg-hover: color-mix(in srgb, var(--color-accent-500) 80%, black);
+  --color-header-button-bg-hover: var(--color-button-bg-hover);
+  --color-link-hover: var(--color-button-bg-hover);
+  --color-footer-phone-hover: var(--color-accent-400);
 }
 
 

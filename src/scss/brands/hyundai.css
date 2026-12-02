@@ -27,8 +27,8 @@
 
 @theme {
   /* Colors */
-  --color-accent-400: #043a7a;
-  --color-accent-500: #002c5f;
+  --color-accent-400: #002c5f;
+  --color-accent-500: #003b70;
 
   --logo-header-height: clamp(1rem, calc(2vw + 0.25rem), 2rem);
 

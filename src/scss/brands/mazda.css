@@ -43,6 +43,10 @@
   /* Fonts */
   --font-sans: Mazda, Roboto, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --font-heading: inherit;
+
+  --color-button-bg: var(--color-black);
+  --color-button-bg-hover: var(--color-accent-500);
+  --radius-btn: 2px;
 }
 
 

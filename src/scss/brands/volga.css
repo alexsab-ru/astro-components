@@ -54,4 +54,6 @@
 
 	/* Скругление элементов на volga.auto — ~10px (кнопки, поля, карточки через rounded-btn) */
 	--radius-btn: 10px;
+
+	--font-weight-heading-weight: 500;
 }
