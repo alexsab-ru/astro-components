@@ -4,9 +4,9 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('./RedirectPage.astro', import.meta.url), 'utf8');
-const script = source.match(/<script>([\s\S]*?)<\/script>/)?.[1].replace(/^\s*import .*;$/gm, '');
+const inlineScript = source.match(/<script define:vars=\{\{[^>]+\}\}>([\s\S]*?)<\/script>/)?.[1];
 
-assert.ok(script, 'RedirectPage script was not found');
+assert.ok(inlineScript, 'RedirectPage inline script was not found');
 
 function createClock() {
 	let now = 0;
@@ -40,11 +40,10 @@ function createClock() {
 	};
 }
 
-async function runRedirectScenario({ fetchImpl, metricCallback = false, advanceTo = 3000, saveUrl = '', filtered = false }) {
+async function runRedirectScenario({ fetchImpl, metricCallback = false, advanceTo = 3000, saveUrl = '' }) {
 	const clock = createClock();
 	const fetchCalls = [];
 	const errors = [];
-	const counterCalls = [];
 	let redirectCount = 0;
 	let href = 'https://haval-ulyanovsk.ru/HavalCityTonAutoBot-telegram-bot/';
 	const location = {};
@@ -68,24 +67,15 @@ async function runRedirectScenario({ fetchImpl, metricCallback = false, advanceT
 		scripts: [],
 		createElement: () => ({ click() {}, remove() {} }),
 		getElementsByTagName: () => [{ parentNode: { insertBefore() {} } }],
-		querySelector: (selector) => selector === '#redirect-config' ? { textContent: JSON.stringify({
-			goal: 'HavalCity_telegram_redirect',
-			messageToTelegram: 'Метрика не подключена',
-			redirectUrl: 'https://t.me/HavalCityTonAutoBot',
-			saveSearchParam: true,
-			saveUrl,
-			scripts_json: { metrika: { value: [{ id: 104681483 }] } },
-		}) } : { innerHTML: '' },
+		querySelector: () => ({ innerHTML: '' }),
 	};
 	const window = { location };
 	const ym = (...args) => {
-		counterCalls.push(args);
 		if (args[1] === 'reachGoal' && metricCallback) args.at(-1)();
 	};
 	ym.a = [[104681483]];
 
-	await vm.runInNewContext(script, {
-		analyticsFiltered: Promise.resolve(filtered),
+	vm.runInNewContext(inlineScript, {
 		console: { error: (...args) => errors.push(args) },
 		clearTimeout: clock.clearTimeout,
 		document,
@@ -96,17 +86,22 @@ async function runRedirectScenario({ fetchImpl, metricCallback = false, advanceT
 			}
 			return fetchImpl(...args);
 		},
+		goal: 'HavalCity_telegram_redirect',
 		localStorage: storage(),
+		messageToTelegram: 'Метрика не подключена',
+		redirectUrl: 'https://t.me/HavalCityTonAutoBot',
+		saveSearchParam: true,
+		saveUrl,
+		scripts_json: { metrika: { value: [{ id: 104681483 }] } },
 		sessionStorage: storage(),
 		setTimeout: clock.setTimeout,
-		startSharedMetrika: (params, isFiltered) => counterCalls.push(['shared', isFiltered]),
 		URL,
 		window,
 		ym,
 	});
 
 	await clock.advanceTo(advanceTo);
-	return { counterCalls, errors, fetchCalls, href, redirectCount };
+	return { errors, fetchCalls, href, redirectCount };
 }
 
 test('RedirectPage uses the bounded alexsab.ru Telegram relay fallback', () => {
@@ -141,14 +136,6 @@ test('successful Metrika completion redirects once without a relay fallback', as
 	assert.equal(result.href, 'https://t.me/HavalCityTonAutoBot');
 	assert.equal(result.redirectCount, 1);
 	assert.equal(result.fetchCalls.length, 0);
-});
-
-test('filtered UTM loads only shared Metrika and still redirects', async () => {
-	const result = await runRedirectScenario({ filtered: true });
-	assert.deepEqual(result.counterCalls, [['shared', true]]);
-	assert.equal(result.fetchCalls.length, 0);
-	assert.equal(result.href, 'https://t.me/HavalCityTonAutoBot');
-	assert.equal(result.redirectCount, 1);
 });
 
 const relayCases = [

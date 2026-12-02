@@ -27,10 +27,6 @@ const { favicon } = settings;
 
 import scripts_json from '@/data/site/scripts.json';
 const canonicalURL = new URL(Astro.url.pathname, Astro.url);
-const redirectConfig = JSON.stringify({
-	scripts_json, goal, redirectUrl, saveUrl, messageToTelegram, saveSearchParam,
-	metrikaParams: { domain_region: settings.site_name, region: settings.legal_city },
-}).replaceAll('<', '\\u003c');
 ---
 
 <!doctype html>
@@ -55,14 +51,8 @@ const redirectConfig = JSON.stringify({
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 
-		<script id="redirect-config" type="application/json" set:html={redirectConfig} />
-		<script>
-			import { analyticsFiltered } from '@/integrations/scripts/providers/analytics-filter.browser.js';
-			import { startSharedMetrika } from '@/integrations/scripts/providers/metrika.js';
-
-			(async function() {
-				const { scripts_json, goal, redirectUrl, saveUrl, messageToTelegram, saveSearchParam, metrikaParams } =
-					JSON.parse(document.querySelector('#redirect-config').textContent);
+		<script define:vars={{ scripts_json, goal, redirectUrl, saveUrl, messageToTelegram, saveSearchParam }}>
+			(function() {
 
 				let saveFile = 0,
 					flowCompleted = false,
@@ -165,12 +155,6 @@ const redirectConfig = JSON.stringify({
 					} else {
 						window.location.href = redirectUrl;
 					}
-				}
-
-				if (await analyticsFiltered) {
-					startSharedMetrika(metrikaParams, true);
-					setTimeout(saveOrRedirect, 3000);
-					return;
 				}
 
 				// Яндекс Метрика

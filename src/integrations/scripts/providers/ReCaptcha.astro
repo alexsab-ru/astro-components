@@ -13,11 +13,6 @@ function runRE(scripts_json_re) {
     script.src = `https://www.google.com/recaptcha/api.js?render=${scripts_json_re}`;
     script.async = true;
     script.defer = true;
-    if (typeof grecaptcha === 'undefined') {
-        script.addEventListener('load', executeRecaptcha, { once: true });
-    } else {
-        executeRecaptcha();
-    }
     document.head.appendChild(script);
 }
 window._re = runRE;
@@ -50,5 +45,20 @@ function executeRecaptcha() {
 	});
 }
 
+// Проверяем, определена ли grecaptcha
+if (typeof grecaptcha === "undefined") {
+	// Если grecaptcha не определена, устанавливаем интервал для проверки
+	var checkRecaptchaAvailability = setInterval(function() {
+		if (typeof grecaptcha !== "undefined") {
+			// Как только grecaptcha становится доступной, очищаем интервал
+			clearInterval(checkRecaptchaAvailability);
+			// Выполняем код с grecaptcha
+			executeRecaptcha();
+		}
+	}, 1000); // Проверяем каждую секунду
+} else {
+	// Если grecaptcha уже доступна, просто выполняем код
+	executeRecaptcha();
+}
 </script>
 )}
