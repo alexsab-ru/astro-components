@@ -13,7 +13,7 @@ const previewImages = car.data.imageSets && car.data.imageSets.length
 		src: img.medium,
 		placeholder: img.thumb,
 	}))
-	: (car.data.thumbs || []).map((img:string) => ({
+	: (car.data.thumbs?.length ? car.data.thumbs : car.data.images || []).map((img:string) => ({
 		src: img,
 		placeholder: 'https://img.upspace.ru/loaders/simple-loading-gray.svg',
 	}));
@@ -48,11 +48,11 @@ const previewImages = car.data.imageSets && car.data.imageSets.length
 				))
 			}
 			</div></Fragment>
-			) : (
+			) : car.data.image ? (
 			<a href={url} class="lazy lazy-stretch relative snap-always snap-start shrink-0 w-full aspect-4/3 mb-0!" title="Подробнее">
 				<img src="https://img.upspace.ru/loaders/simple-loading-gray.svg" data-src={car.data.image} class="relative top-1/2 -translate-y-1/2 w-full h-auto object-contain" alt={`Купить ${ car.data.mark_id } ${car.data?.folder_id} ${car.data?.color} ${car.data?.modification_id} от ${car.data?.priceWithDiscount} ₽. в ${legal_city_where}`} width="359" />
 			</a>
-			)
+			) : <a href={url} class="flex aspect-4/3 w-full items-center justify-center bg-gray-100 text-gray-700">Фотографии пока не добавлены</a>
 		}
 	</div>
 </div>

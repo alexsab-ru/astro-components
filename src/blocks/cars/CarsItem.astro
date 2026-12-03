@@ -16,8 +16,9 @@ const catalogDetailsClass = Astro.url.pathname === '/cars/' ? 'car-catalog-detai
 import { calculateCarPrice, findModelByCarData } from '@/js/utils/car';
 import { carCatalogAttributes } from '@/blocks/vehicle-catalog/entries';
 import { getModelBadgeData } from '@/js/utils/modelBadge';
+import { catalogCondition } from '@/blocks/vehicle-catalog/catalog.js';
 const carModel = findModelByCarData(car.data);
-const { image: badgeImage, alt: badgeAlt, classes: badgeClasses } = getModelBadgeData(carModel?.badge?.newCarsOnly && car.collection !== 'cars' ? null : carModel, 'carList');
+const { image: badgeImage, alt: badgeAlt, classes: badgeClasses } = getModelBadgeData(carModel?.badge?.newCarsOnly && catalogCondition(car.data.condition, car.collection) !== 'new' ? null : carModel, 'carList');
 const price = calculateCarPrice(car.data);
 
 import { declOfNums, currencyFormat, phoneFormat } from '@/js/utils/numbers.format';

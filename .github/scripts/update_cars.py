@@ -40,6 +40,9 @@ class CarProcessor:
             str(get_env_value('DEALER_CARS_SHOW_ONLY_AVAILABILITY', '')).strip().lower()
             in TRUTHY_ENV_VALUES
         )
+        self.group_cars = str(get_env_value('DEALER_CARS_GROUPING', 'true')).strip().lower() not in (
+            '0', 'false', 'no', 'off',
+        )
         
         # Прямое хранение агрегированных данных в готовом формате
         # Ключ: (brand, model), Значение: полный объект для JSON
@@ -148,11 +151,20 @@ class CarProcessor:
                 'root_element': None,
                 'car_element': 'Ad',
                 'field_mapping': {
+                    'condition': 'CarType',
+                    'generation_name': 'Generation',
+                    'owners': 'Owners',
+                    'pts_type': 'PTS',
+                    'accident': 'Accident',
+                    'registration': 'RegInRussia',
+                    'on_order': 'OnOrder',
+                    'doors': 'Doors',
+                    'seats': 'Seats',
                     'availability': 'Availability',
                     'body_type': 'BodyType',
                     'color': 'Color',
                     'complectation_name': ['Complectation', 'ComplectationId'],
-                    'credit_discount': 'credit_discount',
+                    'credit_discount': ['credit_discount', 'CreditDiscount'],
                     'description': 'Description',
                     'drive_type': 'DriveType',
                     'engineType': 'FuelType',
@@ -171,7 +183,7 @@ class CarProcessor:
                     'optional_discount': 'optional_discount',
                     'price': 'Price',
                     'priceWithDiscount': 'priceWithDiscount',
-                    'run': 'run',
+                    'run': ['Kilometrage', 'run'],
                     'sale_price': 'sale_price',
                     'tradein_discount': 'tradein_discount',
                     'tradeinDiscount': 'TradeinDiscount',
@@ -356,6 +368,10 @@ class CarProcessor:
         self.config = configs.get(self.source_type)
         if not self.config:
             raise ValueError(f"Неизвестный тип источника: {self.source_type}")
+        # Preserve normalized fields when reading our own data_cars_car exports too.
+        for field in ('condition', 'generation_name', 'owners', 'pts_type', 'accident',
+                      'registration', 'on_order', 'doors', 'seats', 'engine_volume', 'engine_power'):
+            self.config['field_mapping'].setdefault(field, field)
 
     def should_skip_car_for_availability(self, car: ET.Element) -> bool:
         """Проверяет доступность до полной обработки автомобиля."""
@@ -574,6 +590,34 @@ class CarProcessor:
                 car_data[internal_name] = elem.text.strip()
         
         # Обработка специальных случаев для разных форматов
+        if self.source_type == 'ads_ad':
+            equipment_labels = {
+                'ClimateControl': 'Климат', 'Interior': 'Салон', 'InteriorOptions': 'Опции салона',
+                'PowerWindows': 'Стеклоподъёмники', 'ElectricDrive': 'Электропривод',
+                'DrivingAssistance': 'Помощь водителю', 'AntitheftSystem': 'Противоугонная система',
+                'Airbags': 'Подушки безопасности', 'ActiveSafety': 'Активная безопасность',
+                'Multimedia': 'Мультимедиа', 'Lights': 'Фары', 'LightsOptions': 'Опции освещения',
+                'Wheels': 'Колёса', 'Heating': 'Обогрев', 'MemorySettings': 'Память настроек',
+                'PowerSteering': 'Усилитель руля',
+            }
+            groups = []
+            for tag, label in equipment_labels.items():
+                element = car.find(tag)
+                if element is not None:
+                    values = list(dict.fromkeys(text.strip() for text in element.itertext() if text.strip()))
+                    if values:
+                        groups.append({'label': label, 'items': values})
+            if groups:
+                car_data['equipment_groups'] = groups
+        elif self.source_type == 'data_cars_car':
+            groups = []
+            for group in car.findall('equipment_groups/group'):
+                values = [item.text.strip() for item in group.findall('item') if item.text and item.text.strip()]
+                if group.get('label') and values:
+                    groups.append({'label': group.get('label'), 'items': values})
+            if groups:
+                car_data['equipment_groups'] = groups
+
         if self.source_type == 'yml_catalog_shop_offers_offer':
             # В YML некоторые данные могут быть в параметрах
             yml_params = self.extract_yml_params(car)
@@ -591,6 +635,10 @@ class CarProcessor:
             )
             if 'run' not in car_data and (car.findtext('typePrefix') or '').strip() == 'Новый автомобиль':
                 car_data['run'] = '0'
+            if not car_data.get('condition') and car.findtext('typePrefix'):
+                prefix = car.findtext('typePrefix').strip().lower()
+                if prefix in ('новый автомобиль', 'автомобиль с пробегом'):
+                    car_data['condition'] = car_condition(prefix)
 
             # model содержит модель, модификацию и год; не дублируем их в URL.
             model_elem = car.find('model')
@@ -966,7 +1014,13 @@ class CarProcessor:
         
         # Создаем основные элементы
         for field_name, value in car_data.items():
-            if field_name == 'images':
+            if field_name == 'equipment_groups':
+                container = ET.SubElement(car_elem, 'equipment_groups')
+                for group in value:
+                    group_elem = ET.SubElement(container, 'group', label=group['label'])
+                    for item in group['items']:
+                        ET.SubElement(group_elem, 'item').text = item
+            elif field_name == 'images':
                 # Особая обработка для изображений
                 if value:
                     images_elem = ET.SubElement(car_elem, 'images')
@@ -1016,7 +1070,7 @@ class CarProcessor:
         mark_id = car_data.get('mark_id')
         folder_id = car_data.get('folder_id')
         vin = car_data.get('vin')
-        log_warnings = self.config.get('category_type') != 'used'
+        log_warnings = car_condition(car_data.get('condition'), self.config.get('category_type')) != 'used'
         parts = []
         for field in fields:
             if field in car_data and car_data[field]:
@@ -1032,6 +1086,8 @@ class CarProcessor:
 
         # Извлекаем данные автомобиля
         car_data = self.extract_car_data(car)
+        car_data['condition'] = car_condition(car_data.get('condition'), config.get('category_type'))
+        used = car_data['condition'] == 'used'
         
         # Обогащаем по внешним ID ДО генерации URL и расчётов
         car_data = self.resolve_external_ids(car_data)
@@ -1052,8 +1108,12 @@ class CarProcessor:
             mark_id=car_data.get('mark_id'),
             folder_id=car_data.get('folder_id'),
             vin=car_data.get('vin'),
-            log_warnings=config.get('category_type') != 'used',
+            log_warnings=not used,
         )
+        if used or not self.group_cars:
+            identity = str(car_data['vin']).strip().upper()
+            suffix = hashlib.sha256(identity.encode('utf-8')).hexdigest()[:16]
+            friendly_url += f"-{'used' if used else 'stock'}-{suffix}"
         print(f"\n\n🆔 Уникальный идентификатор: {friendly_url}")
         
         # Получаем цену из car_data, если она есть, иначе используем 0
@@ -1109,7 +1169,8 @@ class CarProcessor:
         file_path = os.path.join(config['temp_cars_dir'], file_name)
 
         # Проверяем ошибку "не найден цвет для заглушки" отложенно на уровне friendly_url.
-        self.register_deferred_color_error(car_data, file_path, friendly_url, ignore_feed_images=config.get('skip_thumbs', False))
+        if not used:
+            self.register_deferred_color_error(car_data, file_path, friendly_url, ignore_feed_images=config.get('skip_thumbs', False))
 
         # Обновляем цены и скидки на основе car_data
         update_car_prices(
@@ -1122,11 +1183,12 @@ class CarProcessor:
         # Группировка и агрегация данных сразу в готовом формате
         brand = car_data.get('mark_id', '')
         model_full = car_data.get('folder_id', '')
-        log_errors = config.get('category_type') != 'used'
+        log_errors = not used
         model = get_model_info(brand, model_full, 'name', None, car_data.get('vin', ''), log_errors=log_errors)
         if not model is None:
             car_data['model_name'] = model
             car_data['model_id'] = get_model_info(brand, model_full, 'id', None, car_data.get('vin', ''), log_errors=log_errors)
+        if model is not None and not used:
             key = (brand, model)
             
             if key in self.cars_price_data:
@@ -1172,7 +1234,7 @@ class CarProcessor:
         else:
             create_file(car_data, file_path, friendly_url, self.current_thumbs, self.sort_storage_data, self.dealer_photos_for_cars_avito, config, self.existing_files)
 
-        if config.get('skip_thumbs'):
+        if config.get('skip_thumbs') and not used:
             car_data['images'] = []
 
         # Возвращаем новый XML элемент в формате data_cars_car
