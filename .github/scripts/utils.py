@@ -255,7 +255,7 @@ def process_friendly_url(friendly_url, replace="-", mark_id=None, folder_id=None
     # friendly_url = _translate_russian_in_url(friendly_url, mark_id, folder_id, vin, log_warnings)
 
     # Удаление специальных символов
-    processed_id = re.sub(r'[\/\\?%*:|"<>.,;\'\[\]()&]', '', friendly_url)
+    processed_id = re.sub(r'[\/\\?#%*:|"<>.,;\'\[\]()&]', '', friendly_url)
 
     # Замена '+' на '-plus'
     processed_id = processed_id.replace("+", "-plus")
@@ -292,13 +292,10 @@ def format_html_for_mdx(raw_html):
     # Получаем HTML без форматирования (сохраняет &nbsp;)
     html_output = str(soup)
 
-    # ВАЖНО: MDX воспринимает одиночную звёздочку '*' как начало курсива.
-    # Это приводит к ошибкам парсинга ("Expected closing </p>...") в наших <p>..
-    # На практике у нас звёздочка используется как маркер оговорки: 1₽*;
-    # Делаем именно замену, а не удаление, чтобы сохранить визуальную семантику.
-    # Под "одиночной" понимаем символ '*', который не является частью '**' или '***'.
-    # Используем HTML-сущность, чтобы не конфликтовать с последующей экранизацией обратных слешей ниже.
-    html_output = re.sub(r'(?<!\*)\*(?!\*)', '&#42;', html_output)
+    # Описание фида — HTML, а не Markdown. Любые звёздочки, включая ** и ***,
+    # оставляем буквальными: иначе MDX может открыть выделение в одном <p>
+    # и закрыть в следующем. HTML-теги <strong>/<em> сохраняются.
+    html_output = html_output.replace('*', '&#42;')
 
     # print(html_output)
     
