@@ -17,6 +17,9 @@ class FeedMdxTests(unittest.TestCase):
     def test_html_emphasis_is_preserved(self):
         self.assertIn('<strong>Выгода</strong>', process_description('<strong>Выгода</strong>'))
 
+    def test_exclamation_does_not_conflict_with_astro_slug(self):
+        self.assertEqual(process_friendly_url('Volkswagen Taos Joy! Orange'), 'volkswagen-taos-joy-orange')
+
     def test_fragment_marker_does_not_enter_filename(self):
         self.assertEqual(process_friendly_url('LADA Granta #CLUB Black 2023'), 'lada-granta-club-black-2023')
 

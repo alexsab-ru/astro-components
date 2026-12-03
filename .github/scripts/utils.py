@@ -255,7 +255,7 @@ def process_friendly_url(friendly_url, replace="-", mark_id=None, folder_id=None
     # friendly_url = _translate_russian_in_url(friendly_url, mark_id, folder_id, vin, log_warnings)
 
     # Удаление специальных символов
-    processed_id = re.sub(r'[\/\\?#%*:|"<>.,;\'\[\]()&]', '', friendly_url)
+    processed_id = re.sub(r'[\/\\?#!%*:|"<>.,;\'\[\]()&]', '', friendly_url)
 
     # Замена '+' на '-plus'
     processed_id = processed_id.replace("+", "-plus")
