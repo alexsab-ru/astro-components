@@ -1,146 +1,111 @@
-import Swiper from "swiper";
-import { Navigation, Pagination, Autoplay, Parallax, Keyboard } from "swiper/modules";
+import Swiper from 'swiper';
+import { Navigation, Parallax, Keyboard } from 'swiper/modules';
 
-const progressCircle = document.querySelector(".autoplay-progress svg");
-const progressContent = document.querySelector(".autoplay-progress span");
-let bannerSlider;
-let loop = false;
-let autoplay = {
-	enabled: false,
-	disableOnInteraction: false,
-};
-let videoPrev = null;
-let videoActive = null;
-
-if (progressCircle) {
-	progressCircle.closest(".autoplay-progress").style.display = "none";
-}
-
-const slides = document.querySelectorAll(".banner-slide");
-
-const headerEl = document.querySelector('.header-wrapper');
-const is_header_transparent = headerEl?.classList.contains('header-transparent') && headerEl.classList.contains('fixed');
-const closeHeaderTopLineBtn = document.querySelector('.close-header-top-line-btn');
-// Все .banner-slide внутри слайдера, включая loop-дубликаты Swiper (их нет в slides на L22).
-function getBannerSlides() {
-	return document.querySelectorAll('.banner-slider .banner-slide');
-}
-
-function setPaddingTop() {
-	if (!headerEl) return;
-	const headerElHeight = headerEl.clientHeight;
-	getBannerSlides().forEach((slide) => {
-		const container = slide.querySelector('.banner-slide-container');
-		if (container) {
-			container.style.paddingTop = `${headerElHeight + 20}px`;
-		}
-	});
-}
-document.addEventListener('alpine:init', () => {
-	setTimeout(() => {	
-		if(slides.length > 0 && is_header_transparent){
-			setPaddingTop();
-			window.addEventListener('resize', setPaddingTop);
-			if(closeHeaderTopLineBtn){				
-				closeHeaderTopLineBtn.addEventListener('click', () => {
-					requestAnimationFrame(setPaddingTop);
-				});
-			}
-		}	
-	}, 0);
-});
-
-const initSlider = () => {
-	bannerSlider = new Swiper(".banner-slider", {
-		modules: [Navigation, Pagination, Autoplay, Parallax, Keyboard],
-		loop,
-		speed: 1000,
-		observer: false,
-		observeParents: false,
-		keyboard: {
-			enabled: true,
-			onlyInViewport: true,
-		},
-		parallax: {
-			enabled: true,
-		},
-		autoplay,
-		pagination: {
-			el: ".banner-pagination",
-			clickable: true,
-		},
-		breakpoints: {
-			0: {
-				pagination: {
-					dynamicBullets: true,
-				},
-			},
-			700: {
-				pagination: {
-					dynamicBullets: false,
-				},
-			}
-		},
+function initBanner(root) {
+	const bars = [...root.querySelectorAll('.banner-bar')];
+	const toggle = root.querySelector('.banner-toggle');
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const swiper = new Swiper(root, {
+		modules: [Navigation, Parallax, Keyboard],
+		loop: bars.length > 1,
+		speed: reduced ? 0 : 350,
+		keyboard: { enabled: !!toggle, onlyInViewport: true },
+		parallax: true,
 		navigation: {
-			nextEl: ".banner-button-next",
-			prevEl: ".banner-button-prev",
-		},
-		on: {
-			init(s) {
-				// После init loop=true уже создал клоны — сразу выставляем padding на всех слайдах.
-				if (is_header_transparent) {
-					setPaddingTop();
-				}
-				if (slides.length > 1) {
-					progressCircle.closest('.autoplay-progress').style.display = 'flex';
-					const firstVideo = this.slides[0].querySelector("video");
-					if (firstVideo) {
-						if (firstVideo.readyState >= 3) { // 3 (HAVE_FUTURE_DATA) или 4 (HAVE_ENOUGH_DATA)
-							firstVideo.play();
-							videoPrev = firstVideo;
-						} else {
-							firstVideo.addEventListener("canplaythrough", function onReady() {
-								firstVideo.removeEventListener("canplaythrough", onReady);
-								firstVideo.play();
-								videoPrev = firstVideo;
-							});
-						}
-					}
-				}
-			},
-			autoplayTimeLeft(s, time, progress) {
-				progressCircle.style.setProperty("--progress", 1 - progress);
-				progressContent.textContent = `${Math.ceil(time / 1000)}с.`;
-			},
-			slideChange(s) {
-				const prevIdx = this.activeIndex - 1 < 0 ? 0 : this.activeIndex - 1;
-				videoPrev = this.slides[prevIdx].querySelector("video");
-				if (videoPrev) {
-					videoPrev.pause();
-				}
-				videoActive = this.slides[this.activeIndex].querySelector("video");
-				if (videoActive) {
-					this.params.autoplay.delay = Math.ceil(videoActive.duration) * 1000;
-				}
-				progressCircle.closest(".autoplay-progress").style.display = "none";
-			},
-			slideChangeTransitionEnd(s) {
-				if (videoPrev) {
-					videoPrev.currentTime = 0;
-				}
-				if (videoActive) {
-					videoActive.play();
-				}
-				progressCircle.closest(".autoplay-progress").style.display = "flex";
-			},
+			nextEl: root.querySelector('.banner-button-next'),
+			prevEl: root.querySelector('.banner-button-prev'),
 		},
 	});
-};
 
-if (slides.length > 1) {
-	loop = true;
-	autoplay.enabled = true;
-	progressCircle.closest(".autoplay-progress").style.display = "flex";
+	let paused = reduced && !!toggle;
+	let active;
+	let video;
+	let elapsed = 0;
+	let frame;
+
+	function update() {
+		cancelAnimationFrame(frame);
+		toggle?.classList.toggle('is-paused', paused);
+		toggle?.setAttribute('aria-label', paused ? 'Продолжить показ' : 'Приостановить показ');
+		if (paused || document.hidden) {
+			video?.pause();
+			return;
+		}
+
+		const media = video;
+		if (media && !media.error) {
+			media.play().catch((error) => {
+				if (video === media && error.name === 'NotAllowedError' && toggle) {
+					paused = true;
+					update();
+				}
+			});
+		}
+		if (!toggle) return;
+
+		// Время ролика останавливается при буферизации. Для постера используем таймер картинки.
+		const start = performance.now() - elapsed;
+		const delay = Number(active.dataset.swiperAutoplay) || 5000;
+		const bar = bars[swiper.realIndex];
+		function tick(now) {
+			let progress;
+			if (media && !media.error) {
+				progress = media.ended ? 1 : media.currentTime / (media.duration || Infinity);
+			} else {
+				elapsed = Math.max(0, now - start);
+				progress = elapsed / delay;
+			}
+			bar.style.setProperty('--progress', Math.min(1, progress));
+			if (progress >= 1 && !swiper.animating && !swiper.touchEventsData.isTouched) {
+				swiper.slideNext();
+				return;
+			}
+			frame = requestAnimationFrame(tick);
+		}
+		frame = requestAnimationFrame(tick);
+	}
+
+	function activate() {
+		const slide = swiper.slides[swiper.activeIndex];
+		if (active === slide) return;
+		video?.pause();
+		active = slide;
+		video = slide.querySelector('video');
+		if (video) {
+			video.loop = !toggle;
+			video.currentTime = 0;
+		}
+		elapsed = 0;
+		swiper.slides.forEach((item) => { item.inert = item !== slide; });
+		bars.forEach((bar, index) => {
+			bar.style.setProperty('--progress', index < swiper.realIndex ? 1 : 0);
+			bar.setAttribute('aria-current', String(index === swiper.realIndex));
+		});
+		update();
+	}
+
+	bars.forEach((bar, index) => {
+		bar.addEventListener('click', () => swiper.slideToLoop(index));
+	});
+	toggle?.addEventListener('click', () => {
+		paused = !paused;
+		update();
+	});
+	document.addEventListener('visibilitychange', update);
+	swiper.on('slideChange', activate);
+	activate();
 }
 
-initSlider();
+const header = document.querySelector('.header-wrapper.header-transparent.fixed');
+if (header) {
+	const setPaddingTop = () => {
+		const offset = header.clientHeight + 20;
+		document.querySelectorAll('.banner-slider .banner-slide-container').forEach((container) => {
+			container.style.paddingTop = `${offset}px`;
+		});
+	};
+	setPaddingTop();
+	new ResizeObserver(setPaddingTop).observe(header);
+}
+
+document.querySelectorAll('.banner-slider').forEach(initBanner);

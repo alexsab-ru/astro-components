@@ -18,7 +18,7 @@ const bannerClasses = is_header_transparent ? 'pb-[160%] md:pb-[100%] lg:pb-0 lg
 ---
 
 {
-	banners && (
+	visibleBanners.length > 0 && (
 		<div class={`banner relative ${bannerClasses}`}>
 			<div class="absolute inset-0">
 				<div class="swiper banner-slider h-full text-white">
@@ -28,16 +28,22 @@ const bannerClasses = is_header_transparent ? 'pb-[160%] md:pb-[100%] lg:pb-0 lg
 						))}
 					</div>
 
-					<div class="swiper-pagination banner-pagination" />
-
-					<div class="autoplay-progress">
-						<svg viewBox="0 0 48 48">
-							<circle cx="24" cy="24" r="20" />
-						</svg>
-						<span />
-					</div>
-
 					{visibleBanners.length > 1 && (
+						<div class="banner-controls">
+							{visibleBanners.map((_, index) => (
+								<button
+									type="button"
+									class="banner-bar"
+									aria-label={`Баннер ${index + 1} из ${visibleBanners.length}`}>
+									<span />
+								</button>
+							))}
+							<button
+								type="button"
+								class="banner-toggle"
+								aria-label="Приостановить показ"
+							/>
+						</div>
 						<div class="swiper-button-prev banner-button-prev hidden! md:flex!" />
 						<div class="swiper-button-next banner-button-next hidden! md:flex!" />
 					)}

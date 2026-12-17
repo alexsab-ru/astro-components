@@ -13,17 +13,16 @@ const mobileVideoSrc  = banner?.video?.mobile ?? null;
 
 const pos = getObjectPosition(banner);
 ---
-<div class="lazy absolute inset-0">
+<div class="absolute inset-0">
 	<video
 		muted
-		loop
-		autoplay
+		preload="none"
 		playsinline
 		poster={poster}
 		class={`absolute inset-0 h-full w-full object-cover ${pos.className}`}
 		style={pos.style}>
-		{ mobileVideoSrc && <source data-src={desktopVideoSrc} type="video/mp4" media="(min-width: 1024px)" />}
-		{ tabletVideoSrc && <source data-src={tabletVideoSrc} type="video/mp4" media="(min-width: 767px)" /> }
-		<source data-src={mobileVideoSrc || desktopVideoSrc} type="video/mp4" />
+		{ desktopVideoSrc && <source src={desktopVideoSrc} type="video/mp4" media="(min-width: 1024px)" />}
+		{ tabletVideoSrc && <source src={tabletVideoSrc} type="video/mp4" media="(min-width: 768px)" /> }
+		<source src={mobileVideoSrc || tabletVideoSrc || desktopVideoSrc} type="video/mp4" />
 	</video>
 </div>
