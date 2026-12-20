@@ -1,5 +1,5 @@
 ---
-import type { TStep } from './types';
+import type { TStep, ModelCard } from './types';
 import Answers from './QuizSliderAnswers.astro';
 import FormInputs from './QuizSliderFormInputs.astro';
 import Title from './QuizSliderTitle.astro';
@@ -7,13 +7,20 @@ import StartButton from './QuizSliderStartButton.astro';
 
 interface Props {
 	step: TStep;
+	direct: boolean;
+	cards: ModelCard[];
 	index: number,
 	stepsCount: number
 }
 
-const { step, index, stepsCount } = Astro.props;
+const { step, index, stepsCount, direct, cards } = Astro.props;
 const { id, title, description, type, answerOptions, backgroundImageUrl, backgroundPosition, startButtonText } = step;
-const isQuestion = index !== 0 && index !== stepsCount;
+const isQuestion = (direct || index !== 0) && index !== stepsCount;
+const useModels = id === 'model' && !answerOptions?.length;
+const options = useModels ? cards.map(card => card.label) : answerOptions;
+const showCards = useModels && step.modelCards;
+const showColors = direct && id === 'color' && !answerOptions?.length;
+const number = direct ? index + 1 : index;
 const isFirstStep = index === 0;
 const isLastStep = index === stepsCount;
 
@@ -23,17 +30,25 @@ const backgroundStyles = backgroundImageUrl
 	: '';
 ---
 
-<div class="swiper-slide quiz-slide" data-step={index}>
+<div class="swiper-slide quiz-slide" data-step={index} data-cards={showCards || showColors || undefined} data-colors={showColors || undefined}>
 	<div class="quiz-slide-wrapper">
 		<div class="section-grid">
 			<div class="left">
-				{ isQuestion && <div class="quiz-step"></div> }
+				{ isQuestion && <div class="quiz-step">Шаг {number} из {direct ? stepsCount : stepsCount - 1}</div> }
 				{ title && <Title title={title} /> }
 				{ description && <Fragment set:html={description} /> }
-				{ isQuestion && <Answers id={id} type={type} answerOptions={answerOptions} /> }
+				{ showColors && <strong class="quiz-color-model"></strong> }
+				{ isQuestion && <Answers colorModels={showColors ? cards : undefined} id={id} type={type} answerOptions={options} cards={showCards ? cards : undefined} back={number > 1} /> }
 				{ isLastStep && <FormInputs /> }
-				{ isFirstStep &&  <StartButton startButtonText={startButtonText} /> }
+				{ direct && isLastStep && <button type="button" class="slide-prev underline self-start">Назад</button> }
+				{ !direct && isFirstStep &&  <StartButton startButtonText={startButtonText} /> }
 			</div>
+			{ direct && !isFirstStep && !showColors && (
+				<figure class="quiz-selection">
+					<img alt="" />
+					<figcaption></figcaption>
+				</figure>
+			) }
 		</div>
 		{ backgroundImageUrl && <div class="right" style={backgroundStyles}></div> }
 	</div>

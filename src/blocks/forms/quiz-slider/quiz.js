@@ -1,64 +1,74 @@
-import Swiper from "swiper";
-import { Parallax } from "swiper/modules";
+import Swiper from 'swiper';
 
-const checked = (element) => element.checked;
-
-const quizSlider = new Swiper(".quiz-slider", {
-	modules: [Parallax],
-	speed: 1400,
-	loop: false,
-	allowTouchMove: false,
-	autoHeight: true,
-	simulateTouch: false,
-	on: {
-		init(slider){
-			setTimeout(() => {
-				slider.el.style.opacity = 1;
-				document.querySelector('.spinner').style.display = 'none';
-			}, 500);
-		},
-		afterInit(slider){
-			slider.slides.map((slide, idx) => {
-				slide.querySelector('.quiz-step')
-				? slide.querySelector('.quiz-step').innerHTML = `${idx}/${slider.slides.length - 2}`
-				: null;
-
-				const inputs = [...slide.querySelectorAll('input')];
-				const prevBtn = slide.querySelector('.slide-prev');
-				const nextBtn = slide.querySelector('.slide-next');
-				if(inputs.length){
-					inputs.forEach(input => {
-						input.addEventListener('change', e => {
-							if(nextBtn){
-								inputs.some(checked) ? nextBtn.disabled = false : nextBtn.disabled = true;
-							}
-							if(input.type === 'radio'){
-								slider.slideNext();
-							}
-						});
-					});
-				}
-				if(nextBtn){
-					nextBtn.addEventListener('click', (e) => {
-						if(nextBtn.disabled || !inputs.some(checked)) return;
-						slider.slideNext();
-					})
-				}
-				if(prevBtn){
-					prevBtn.addEventListener('click', (e) => {
-						slider.slidePrev();
-					})
-				}
-
-			})
-		},
-		slideNextTransitionStart(slider){
-			// console.log('NEXT');
+function updateSelection(form) {
+	const model = form.querySelector('.quiz-card input[name=model]:checked');
+	if (!model) return;
+	const palette = form.querySelector('[data-colors]');
+	if (palette) {
+		const index = [...form.querySelectorAll('.quiz-card input[name=model]')].indexOf(model);
+		if (palette.dataset.modelIndex !== String(index)) {
+			const template = palette.querySelectorAll('template[data-palette]')[index];
+			palette.querySelector('.fields').replaceChildren(template.content.cloneNode(true));
+			palette.querySelector('.quiz-color-model').textContent = model.value;
+			palette.querySelector('.slide-next').disabled = true;
+			palette.dataset.modelIndex = String(index);
 		}
 	}
-});
-
-const startBtn = document.querySelector('.start-quiz')
-if(startBtn){
-	startBtn.addEventListener('click', () => quizSlider.slideNext())
+	const color = palette?.querySelector('input:checked');
+	const photo = color?.closest('.quiz-card').querySelector('img') ?? model.closest('.quiz-card').querySelector('img');
+	form.querySelectorAll('.quiz-selection').forEach((figure) => {
+		const image = figure.querySelector('img');
+		image.hidden = !photo;
+		if (photo) image.src = photo.src;
+		figure.querySelector('figcaption').textContent = [model.value, color?.value].filter(Boolean).join(' · ');
+	});
 }
+
+document.querySelectorAll('.quiz-slider').forEach((form) => {
+	const direct = form.hasAttribute('data-direct');
+	if (direct) {
+		// Приёмщик ожидает одно значение для каждого имени поля.
+		form.addEventListener('formdata', ({ formData }) => {
+			for (const input of form.querySelectorAll('.fields input[type=checkbox]:checked')) {
+				const values = formData.getAll(input.name);
+				if (values.length > 1) formData.set(input.name, values.join(', '));
+			}
+		});
+	}
+	const slider = new Swiper(form, {
+		speed: direct ? 320 : 1400,
+		allowTouchMove: false,
+		autoHeight: true,
+		on: {
+			slideChange(swiper) {
+				swiper.slides.forEach((slide, i) => {
+					slide.inert = i !== swiper.activeIndex;
+				});
+				if (direct && form.getBoundingClientRect().top < 0) {
+					form.scrollIntoView({ block: 'start', behavior: 'instant' });
+				}
+			},
+		},
+	});
+	form.style.opacity = 1;
+	form.parentElement.querySelector('.spinner')?.remove();
+	form.querySelector('.start-quiz')?.addEventListener('click', () => slider.slideNext());
+	slider.slides.forEach((slide, i) => {
+		slide.inert = i !== slider.activeIndex;
+		slide.querySelector('.slide-prev')?.addEventListener('click', () => slider.slidePrev());
+		const next = slide.querySelector('.slide-next');
+		if (!next) return;
+		const sync = () => {
+			next.disabled = !slide.querySelector('.fields input:checked');
+		};
+		sync();
+		next.addEventListener('click', () => slider.slideNext());
+		slide.addEventListener('change', sync);
+		// Повторный выбор после «Назад» не вызывает change у radio.
+		slide.addEventListener('click', ({ target }) => {
+			if (target.type !== 'radio' || !target.checked) return;
+			if (direct && ['model', 'color'].includes(target.name)) updateSelection(form);
+			slider.slideNext();
+		});
+	});
+});

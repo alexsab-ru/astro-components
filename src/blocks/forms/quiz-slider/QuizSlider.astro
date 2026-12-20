@@ -1,47 +1,48 @@
 ---
 import type { TStep } from './types';
 import QuizSlide from './QuizSliderSlide.astro';
-import { getModelBrandDisplayName, getModelTitle } from '@/js/utils/modelFields';
+import { getChatModelOption } from '@/js/utils/chatModelOptions';
 import { isModelVisible } from '@/js/utils/modelVisibility';
+import { getModelColorImage } from '@/js/utils/modelFields';
 import './quiz.css';
 
 // import.meta.glob — Vite-нативный optional import (не падает если файла нет)
 const quizFiles = import.meta.glob('/src/data/site/quiz.json', { eager: true });
 const modelsFiles = import.meta.glob('/src/data/site/models.json', { eager: true });
 
-let quizData = (Object.values(quizFiles)[0] as any)?.default || null;
-
-if (quizData) {
-    const modelsData = (Object.values(modelsFiles)[0] as any)?.default;
-    if (modelsData) {
-        let modelStep = quizData.find(el => el.id === 'model');
-        if (modelStep && (!Array.isArray(modelStep.answerOptions) || !modelStep.answerOptions.length)) {
-            const models = modelsData.models.filter(isModelVisible).map(el => `${getModelBrandDisplayName(el)} ${getModelTitle(el)}`).filter(Boolean);
-            modelStep.answerOptions = models;
-        }
-    }
-}
-
 interface Props {
-	quizSteps?: TStep[]
-    formName?: string
+	quizSteps?: TStep[];
+	formName?: string;
 }
 
-
-const { quizSteps = quizData, formName = 'Квиз' } = Astro.props;
+const { quizSteps = (Object.values(quizFiles)[0] as any)?.default ?? [], formName = 'Квиз' } = Astro.props;
+const models = (Object.values(modelsFiles)[0] as any)?.default?.models ?? [];
+const cards = models.filter(isModelVisible).map((model) => {
+	const { label, image, price, description } = getChatModelOption(model);
+	const { gearbox, seats } = model.chars ?? {};
+	const colors = (model.colors ?? []).filter(color => color.name).map(color => ({
+		id: color.id,
+		name: color.name,
+		image: getModelColorImage(color),
+		style: color.style,
+	}));
+	return { label, image, price, colors, details: [gearbox, seats].filter(Boolean).join(' · ') || description };
+});
+const first = quizSteps?.[0];
+const direct = first?.id === 'model' && first.modelCards === true && !first.answerOptions?.length;
 ---
 
 {
-    quizSteps?.length > 0 && 
+    quizSteps?.length > 0 && (!direct || cards.length > 0) &&
     <section class="py-0! relative">
         <div class="spinner absolute inset-0 bg-gray-50 z-10 flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" class="text-accent-500"><circle cx="4" cy="12" r="3" fill="currentColor"><animate id="svgSpinners3DotsBounce0" attributeName="cy" begin="0;svgSpinners3DotsBounce1.end+0.25s" calcMode="spline" dur="0.6s" keySplines=".33,.66,.66,1;.33,0,.66,.33" values="12;6;12"/></circle><circle cx="12" cy="12" r="3" fill="currentColor"><animate attributeName="cy" begin="svgSpinners3DotsBounce0.begin+0.1s" calcMode="spline" dur="0.6s" keySplines=".33,.66,.66,1;.33,0,.66,.33" values="12;6;12"/></circle><circle cx="20" cy="12" r="3" fill="currentColor"><animate id="svgSpinners3DotsBounce1" attributeName="cy" begin="svgSpinners3DotsBounce0.begin+0.2s" calcMode="spline" dur="0.6s" keySplines=".33,.66,.66,1;.33,0,.66,.33" values="12;6;12"/></circle></svg>
         </div>
-        <form class="quiz-slider swiper" novalidate>
+        <form class="quiz-slider swiper" data-direct={direct || undefined} novalidate>
             <input type="hidden" name="form" value={formName} />
             <input type="email" tabindex="-1" name="email" class="h-0 opacity-0 absolute -z-100" placeholder="mail@example.com" />
-            <div class="swiper-wrapper items-stretch!">
-                { quizSteps.map((step, index, arr) => <QuizSlide step={step} index={index} stepsCount={arr.length - 1} />) }
+            <div class="swiper-wrapper">
+                { quizSteps.map((step, index, arr) => <QuizSlide direct={direct} cards={cards} step={step} index={index} stepsCount={arr.length - 1} />) }
             </div>
         </form>
     </section>

@@ -1,24 +1,55 @@
-
 ---
 import Checkbox from '@/ui/checkbox/Checkbox.astro';
-const { id, type, answerOptions } = Astro.props;
----
+import '@/ui/color-link/color-links.css';
+import type { ModelCard } from './types';
 
+interface Props {
+	id?: string;
+	type?: 'radio' | 'checkbox';
+	answerOptions?: string[];
+	cards?: ModelCard[];
+	colorModels?: ModelCard[];
+	back: boolean;
+}
+
+const { id, type, answerOptions = [], cards, colorModels, back } = Astro.props;
+---
+{colorModels?.map(({ colors }) => (
+	<template data-palette>
+		{colors.map(({ id: colorId, name, image, style }) => (
+			<label class="quiz-card">
+				<input class="sr-only" type="radio" name={id} value={name} />
+				{image && <img src={image} alt="" />}
+				<strong>{(style || colorId) && <span class="color-choice quiz-swatch" data-color={colorId} style={style} aria-hidden="true" />}{name}</strong>
+			</label>
+		))}
+		<label class="quiz-card quiz-any-color">
+			<input class="sr-only" type="radio" name={id} value="Любой цвет" />
+			<strong>Любой цвет</strong>
+		</label>
+	</template>
+))}
 <div class="fields">
-  {
-    answerOptions.map(answer => (
-    <Checkbox 
-      name={id} 
-      type={type}
-      label={answer} 
-      value={answer} 
-      color="black" 
-      classes="relative block text-lg font-weight-bold mb-3 hover:opacity-80"
-    />
-    ))
-  }
+	{cards ? cards.map(({ label, image, details, price }) => (
+		<label class="quiz-card">
+			<input class="sr-only" type={type} name={id} value={label} />
+			{image && <img src={image} alt="" loading="lazy" />}
+			<strong>{label}</strong>
+			{details && <span>{details}</span>}
+			{price && <b>от {price.toLocaleString('ru-RU')} ₽</b>}
+		</label>
+	)) : answerOptions.map(answer => (
+		<Checkbox
+			name={id}
+			type={type}
+			label={answer}
+			value={answer}
+			color="black"
+			classes="relative block text-lg font-weight-bold mb-3 hover:opacity-80"
+		/>
+	))}
 </div>
 <div class="flex gap-5">
-  <button type="button" class="btn slide-prev">Назад</button>
-  <button type="button" class="btn slide-next" disabled="true">Далее</button>
+	{back && <button type="button" class="btn slide-prev">Назад</button>}
+	<button type="button" class="btn slide-next" disabled>Далее</button>
 </div>
