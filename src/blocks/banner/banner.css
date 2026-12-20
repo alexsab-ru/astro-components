@@ -22,3 +22,69 @@
 	background: linear-gradient(to bottom,rgba(12,12,11,.8) 0,rgba(12,12,11,0) 100%);
 	z-index: 1;
 }
+
+.banner-controls {
+	display: none;
+	position: absolute;
+	inset: auto 0 0;
+	z-index: 20;
+	align-items: center;
+	gap: 6px;
+	padding: 0 10px 0 16px;
+	background: linear-gradient(transparent, #0008);
+}
+
+.banner-slider.swiper-initialized .banner-controls {
+	display: flex;
+}
+
+.banner-slider:has(.banner-controls) .banner-slide-container {
+	padding-bottom: 44px;
+}
+
+.banner-controls button {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	height: 44px;
+	cursor: pointer;
+	color: white;
+}
+
+.banner-bar span {
+	width: 100%;
+	height: 4px;
+	border-radius: 4px;
+	overflow: hidden;
+	background: #ffffff59;
+	box-shadow: 0 1px 4px #0004;
+}
+
+.banner-bar span::before {
+	content: '';
+	display: block;
+	height: 100%;
+	background: white;
+	transform-origin: left;
+	transform: scaleX(var(--progress, 0));
+}
+
+.banner-controls .banner-toggle {
+	flex: 0 0 44px;
+}
+
+.banner-toggle::before {
+	content: '';
+	width: 12px;
+	height: 16px;
+	border-inline: 4px solid;
+}
+
+.banner-toggle.is-paused::before {
+	width: 0;
+	height: 0;
+	border: 8px solid transparent;
+	border-right: 0;
+	border-left: 13px solid white;
+}

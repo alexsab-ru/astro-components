@@ -1,0 +1,400 @@
+---
+import {
+	CATALOG_FACETS,
+	CATALOG_RANGES,
+	CATALOG_CONDITIONS,
+	catalogFilterOrder,
+} from './catalog.js';
+const {
+	id,
+	order,
+	showCity = false,
+	showCondition = false,
+	fields = CATALOG_FACETS.filter(
+		(f) =>
+			f.key !== 'year' &&
+			(f.key !== 'city' || showCity) &&
+			(f.key !== 'condition' || showCondition)
+	).map((f) => f.key),
+} = Astro.props;
+const facets = CATALOG_FACETS.filter((facet) => fields.includes(facet.key));
+const controls = catalogFilterOrder(order).flatMap((key) => {
+	const range = CATALOG_RANGES.find((range) => range.key === key);
+	const facet = facets.find((facet) => facet.key === key);
+	return range
+		? [{ ...range, kind: 'range' }]
+		: facet
+			? [
+					{
+						...facet,
+						kind: ['city', 'condition'].includes(key)
+							? key
+							: 'facet',
+					},
+				]
+			: [];
+});
+---
+
+<button
+	type="button"
+	class="catalog-filter-backdrop"
+	x-show="mobile && filtersOpen"
+	@click="closeFilters()"
+	aria-label="Закрыть параметры"
+	tabindex="-1"
+	x-cloak
+></button>
+<aside
+	id={id}
+	class="catalog-filter-panel"
+	x-bind:class="{'is-open':filtersOpen}"
+	x-bind:role="mobile ? 'dialog' : null"
+	x-bind:aria-modal="mobile && filtersOpen ? 'true' : null"
+	x-bind:aria-hidden="mobile && !filtersOpen ? 'true' : null"
+	aria-label="Параметры автомобиля"
+	tabindex="-1"
+	data-catalog-filter-panel
+>
+	<div class="catalog-filter-heading">
+		<strong>Параметры автомобиля</strong>
+		<button
+			type="button"
+			class="catalog-filter-close"
+			@click="closeFilters()"
+			aria-label="Закрыть параметры"
+			data-catalog-filter-close
+		>
+			×
+		</button>
+	</div>
+	<div class="catalog-filter-fields">
+		{controls.map((field) =>
+			field.kind === 'range' ? (
+				<fieldset
+					class="catalog-range"
+					data-catalog-filter={field.key}
+					x-show={`rangeExists('${field.key}')`}
+				>
+					<legend>{field.label}</legend>
+					<div>
+						<label>
+							<>
+								<span class="sr-only">{field.label}: от</span>
+								<input
+									type="number"
+									min="0"
+									step={field.step}
+									x-bind:value={`state.ranges.${field.min}`}
+									x-bind:placeholder={`bounds('${field.key}').min === null ? 'От' : 'От '+bounds('${field.key}').min`}
+									@change={`setRange('${field.min}', $event.target.value)`}
+									aria-label={`${field.label}: от`}
+								/>
+							</>
+						</label>
+						<label>
+							<>
+								<span class="sr-only">{field.label}: до</span>
+								<input
+									type="number"
+									min="0"
+									step={field.step}
+									x-bind:value={`state.ranges.${field.max}`}
+									x-bind:placeholder={`bounds('${field.key}').max === null ? 'До' : 'До '+bounds('${field.key}').max`}
+									@change={`setRange('${field.max}', $event.target.value)`}
+									aria-label={`${field.label}: до`}
+								/>
+							</>
+						</label>
+					</div>
+					<p
+						class="catalog-range-error"
+						x-show={`state.ranges.${field.min} !== '' && state.ranges.${field.max} !== '' && Number(state.ranges.${field.min}) > Number(state.ranges.${field.max})`}
+						role="status"
+						x-cloak
+					>
+						Значение «от» больше значения «до».
+					</p>
+				</fieldset>
+			) : field.kind === 'city' ? (
+				<label
+					class="catalog-panel-city"
+					data-catalog-filter="city"
+					x-show="fieldExists('city')"
+				>
+					<span>Город</span>
+					<select
+						aria-label="Город"
+						x-bind:value="state.filters.city[0] || ''"
+						@change="setSingle('city', $event.target.value)"
+					>
+						<option value="">Любой город</option>
+						<template
+							x-for="option in facet('city')"
+							x-bind:key="option.value"
+						>
+							<option
+								x-bind:value="option.value"
+								x-text="option.label+' ('+option.count+')'"
+							/>
+						</template>
+					</select>
+				</label>
+			) : field.kind === 'condition' ? (
+				<fieldset
+					class="catalog-condition"
+					data-catalog-filter="condition"
+					x-show="fieldExists('condition')"
+				>
+					<legend>Состояние автомобиля</legend>
+					{CATALOG_CONDITIONS.map(({ value, label }) => (
+						<label class="catalog-facet-option">
+							<input
+								type="checkbox"
+								value={value}
+								data-catalog-condition={value}
+								x-bind:checked={`selected('condition', '${value}')`}
+								@change={`toggle('condition', '${value}')`}
+							/>
+							<span>{label}</span>
+						</label>
+					))}
+				</fieldset>
+			) : (
+				<details
+					class="catalog-facet"
+					data-catalog-filter={field.key}
+					open={['dealer', 'brand', 'model'].includes(field.key)}
+					x-show={`fieldExists('${field.key}')`}
+				>
+					<summary>{field.label}</summary>
+					<label class="catalog-facet-search">
+						<>
+							<span class="sr-only">Поиск: {field.label}</span>
+							<input
+								type="search"
+								placeholder="Поиск по списку"
+								aria-label={`Поиск: ${field.label}`}
+								x-show={`facet('${field.key}').length > 6 || searches['${field.key}']`}
+								@input={`searches['${field.key}']=$event.target.value`}
+							/>
+						</>
+					</label>
+					<div class="catalog-facet-options">
+						<template
+							x-for={`option in facet('${field.key}')`}
+							x-bind:key="option.value"
+						>
+							<label class="catalog-facet-option">
+								<input
+									type="checkbox"
+									x-bind:value="option.value"
+									x-bind:checked={`selected('${field.key}', option.value)`}
+									x-bind:disabled={`option.count===0 && !selected('${field.key}',option.value)`}
+									@change={`toggle('${field.key}',option.value)`}
+								/>
+								<>
+									<span x-text="option.label" />
+									<small x-text="option.count" />
+								</>
+							</label>
+						</template>
+					</div>
+				</details>
+			)
+		)}
+	</div>
+	<div class="catalog-filter-actions">
+		<button
+			type="button"
+			class="btn"
+			@click="closeFilters()"
+			x-text="'Показать автомобили: '+total"
+		></button>
+	</div>
+</aside>
+<style>
+	.catalog-filter-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: 300000000;
+		background: rgb(0 0 0/0.5);
+		border: 0;
+		padding: 0;
+	}
+	.catalog-filter-panel {
+		position: sticky;
+		top: 5rem;
+		min-width: 0;
+		align-self: start;
+		display: flex;
+		flex-direction: column;
+		max-height: calc(100dvh - 6rem);
+		background: var(--catalog-filter-bg, var(--color-gray-100));
+		color: var(--catalog-filter-text, var(--color-gray-800));
+	}
+	.catalog-filter-heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1rem;
+	}
+	.catalog-filter-close {
+		display: none;
+		border: 0;
+		background: transparent;
+		padding: 0.5rem;
+		font-size: 2rem;
+		line-height: 1;
+	}
+	.catalog-filter-fields {
+		padding: 0 1rem 1rem;
+		display: grid;
+		gap: 1.5rem;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		flex: 1;
+	}
+	.catalog-panel-city {
+		display: grid;
+		gap: 0.75rem;
+		font-weight: 600;
+	}
+	.catalog-panel-city select {
+		width: 100%;
+		min-width: 0;
+		background: white;
+		color: var(--color-gray-900);
+		border: 1px solid var(--color-gray-300);
+		padding: 0.65rem 0.5rem;
+		font-weight: 400;
+	}
+	.catalog-range {
+		min-width: 0;
+		border: 0;
+		padding: 0;
+		margin: 0;
+	}
+	.catalog-condition {
+		min-width: 0;
+		border: 0;
+		padding: 0;
+		margin: 0;
+	}
+	.catalog-condition legend {
+		font-weight: 600;
+		margin-bottom: 0.5rem;
+	}
+	.catalog-range legend,
+	.catalog-facet summary {
+		font-weight: 600;
+		margin-bottom: 0.75rem;
+	}
+	.catalog-range-error {
+		font-size: 0.8rem;
+		margin-top: 0.4rem;
+		color: var(--color-gray-700);
+	}
+	.catalog-range > div {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem;
+	}
+	.catalog-range input,
+	.catalog-facet-search input {
+		width: 100%;
+		min-width: 0;
+		background: white;
+		border: 1px solid var(--color-gray-300);
+		padding: 0.65rem 0.5rem;
+		color: var(--color-gray-900);
+	}
+	.catalog-facet {
+		min-width: 0;
+	}
+	.catalog-facet summary {
+		cursor: pointer;
+	}
+	.catalog-facet-search {
+		display: block;
+		margin-bottom: 0.5rem;
+	}
+	.catalog-facet-options {
+		display: grid;
+		gap: 0.25rem;
+	}
+	.catalog-facet-option {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.4rem 0;
+		cursor: pointer;
+		font-size: 0.9rem;
+	}
+	.catalog-facet-option input {
+		width: 1rem;
+		height: 1rem;
+		flex: none;
+		accent-color: var(--color-accent-500);
+	}
+	.catalog-facet-option span {
+		overflow-wrap: anywhere;
+	}
+	.catalog-facet-option small {
+		margin-left: auto;
+		color: var(--color-gray-600);
+	}
+	.catalog-facet-option:has(input:disabled) {
+		opacity: 0.5;
+		cursor: default;
+	}
+	.catalog-filter-actions {
+		display: grid;
+		gap: 0.75rem;
+		padding: 1rem;
+	}
+	@media (max-width: 1023px) {
+		.catalog-filter-panel {
+			position: fixed;
+			inset: 0 auto 0 0;
+			width: min(100%, 25rem);
+			height: 100vh;
+			height: 100dvh;
+			max-height: none;
+			z-index: 300000001;
+			transform: translateX(-100%);
+			visibility: hidden;
+			display: flex;
+			flex-direction: column;
+			transition:
+				transform 0.2s,
+				visibility 0.2s;
+		}
+		.catalog-filter-panel.is-open {
+			transform: translateX(0);
+			visibility: visible;
+		}
+		.catalog-filter-close {
+			display: block;
+		}
+		.catalog-filter-fields {
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			min-height: 0;
+			flex: 1;
+		}
+		.catalog-filter-heading,
+		.catalog-filter-actions {
+			flex: none;
+			background: inherit;
+		}
+	}
+	@media (min-width: 1024px) {
+		.catalog-filter-backdrop,
+		.catalog-filter-actions {
+			display: none !important;
+		}
+	}
+</style>

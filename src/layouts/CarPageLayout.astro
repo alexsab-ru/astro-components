@@ -12,10 +12,30 @@ const data = car?.data || {};
 
 import { getCarThumbnail, calculateCarPrice, findModelByCarData } from '@/js/utils/car';
 import { getModelBadgeData } from '@/js/utils/modelBadge';
+import { catalogCondition } from '@/blocks/vehicle-catalog/catalog.js';
+const condition = catalogCondition(data.condition, car.collection);
 const thumb = getCarThumbnail(data);
 const price = calculateCarPrice(data);
 const carModel = findModelByCarData(data);
-const { image: badgeImage, alt: badgeAlt, classes: badgeClasses } = getModelBadgeData(carModel?.badge?.newCarsOnly && car.collection !== 'cars' ? null : carModel, 'carPage');
+const { image: badgeImage, alt: badgeAlt, classes: badgeClasses } = getModelBadgeData(carModel?.badge?.newCarsOnly && condition !== 'new' ? null : carModel, 'carPage');
+const extraCharacteristics = [
+	['Состояние', condition === 'used' ? 'С пробегом' : condition === 'new' ? 'Новый' : ''],
+	['Год выпуска', data.year],
+	['Поколение', data.generation_name],
+	['Комплектация', data.complectation_name],
+	['Топливо', data.fuel || data.engineType],
+	['Коробка передач', data.gearboxType || data.gearbox],
+	['Привод', data.drive || data.drive_type],
+	['Объём двигателя', data.engine_volume ? `${data.engine_volume} л` : ''],
+	['Мощность', data.engine_power ? `${data.engine_power} л.с.` : ''],
+	['Количество дверей', data.doors],
+	['Количество мест', data.seats],
+	['Владельцев по ПТС', data.owners],
+	['ПТС', data.pts_type],
+	['Состояние кузова по данным продавца', data.accident],
+	['Регистрация', data.registration],
+	['Под заказ', data.on_order],
+].filter(([, value]) => value !== '' && value != null);
 
 import { declOfNums, currencyFormat } from '@/js/utils/numbers.format';
 import Layout from '@/layouts/Layout.astro';
@@ -47,7 +67,7 @@ const creditEnabled = isCreditEnabled(settings);
 
 				{ data.imageSets?.length > 0 || data.images?.length > 0 ? (
 					<CarImageSlider data={data} />
-					) : (
+					) : data.image ? (
 					<a
 						href={data.image}
 						class="block cursor-zoom-in w-full glightbox"
@@ -55,18 +75,19 @@ const creditEnabled = isCreditEnabled(settings);
 					>
 						<img src={data.image} class="w-full h-auto" alt={data.folder_id} width="720" height="310" loading="lazy" />
 					</a>
-					)
+					) : <div class="aspect-4/3 flex items-center justify-center bg-gray-100 text-gray-700">Фотографии пока не добавлены</div>
 				}
 
 				</div>
 
 				<div class="col-span-12 lg:col-span-6 2xl:col-span-5 text-sm sm:text-base">
-					<div class="*:border-b">
+					<dl class="*:border-b">
+						{extraCharacteristics.map(([label, value]) => <CarCharItem label={label} value={value} />)}
 						{data.modification_id && (
 							<CarCharItem label="Двигатель" value={data.modification_id} />
 						)}
 						{(data.run !== undefined && data.run !== null) && (
-							<CarCharItem label="Пробег" value={`${data.run.toLocaleString('ru-RU')}&nbsp;км`} />
+							<CarCharItem label="Пробег" value={`${data.run.toLocaleString('ru-RU')} км`} />
 						)}
 						{data.body_type && (
 							<CarCharItem label="Кузов" value={data.body_type} />
@@ -81,9 +102,9 @@ const creditEnabled = isCreditEnabled(settings);
 							<CarCharItem label="VIN" value={data.vin_hidden} />
 						)}
 						{data.max_discount != null && data.max_discount != 0 && (
-							<CarCharItem label="Выгода" value={`до&nbsp;${currencyFormat(data.max_discount)}`} />
+							<CarCharItem label="Выгода" value={`до ${currencyFormat(data.max_discount)}`} />
 						)}
-					</div>
+					</dl>
 					{ (price > 0) && (
 						<div class="my-8">
 							<div class="text-gray-400 font-light mb-1">Стоимость</div>
@@ -101,7 +122,20 @@ const creditEnabled = isCreditEnabled(settings);
 
 			</div>
 
-			<div class="mt-14">
+			{data.equipment_groups?.length > 0 && (
+				<section class="mt-14 py-0!" aria-labelledby="car-equipment-heading">
+					<h2 id="car-equipment-heading">Оснащение</h2>
+					<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+						{data.equipment_groups.map((group: {label: string; items: string[]}) => (
+							<div>
+								<h3 class="text-lg">{group.label}</h3>
+								<ul>{group.items.map((item: string) => <li>{item}</li>)}</ul>
+							</div>
+						))}
+					</div>
+				</section>
+			)}
+			<div class="mt-14 [overflow-wrap:anywhere]">
 				<slot />
 			</div>
 

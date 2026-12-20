@@ -255,7 +255,7 @@ def process_friendly_url(friendly_url, replace="-", mark_id=None, folder_id=None
     # friendly_url = _translate_russian_in_url(friendly_url, mark_id, folder_id, vin, log_warnings)
 
     # Удаление специальных символов
-    processed_id = re.sub(r'[\/\\?%*:|"<>.,;\'\[\]()&]', '', friendly_url)
+    processed_id = re.sub(r'[\/\\?#%*:|"<>.,;\'\[\]()&]', '', friendly_url)
 
     # Замена '+' на '-plus'
     processed_id = processed_id.replace("+", "-plus")
@@ -586,17 +586,33 @@ def _filter_mirror_cdn_image_urls(image_urls, config):
     ]
 
 
+def car_condition(value, category=''):
+    """Explicit feed condition wins over the legacy new/used directory."""
+    token = str(value or '').strip().lower()
+    if token in ('new', 'новые', 'новый', 'новая', 'новый автомобиль'):
+        return 'new'
+    if token in ('used', 'с пробегом', 'подержанный', 'подержанные', 'б/у', 'автомобиль с пробегом'):
+        return 'used'
+    return 'used' if category == 'used' else 'new'
+
+
 def _apply_car_images_to_data(data, incoming_images, friendly_url, current_thumbs, config, vin, brand=None, model=None, color=None):
-    if config.get('skip_thumbs'):
-        data['images'] = []
-        data['imageSets'] = []
-        data['image'] = _get_color_fallback_image(
-            data.get('mark_id', brand or ''),
-            data.get('folder_id', model or ''),
-            data.get('color', color or ''),
-            vin,
-            config['skip_check_thumb'],
+    used = car_condition(data.get('condition'), config.get('category_type')) == 'used'
+
+    def fallback_image():
+        # A generic model photo cannot represent the condition of a used car.
+        if used:
+            return ''
+        return _get_color_fallback_image(
+            data.get('mark_id', brand or ''), data.get('folder_id', model or ''),
+            data.get('color', color or ''), vin, config['skip_check_thumb'],
         )
+
+    if config.get('skip_thumbs'):
+        # Used cars keep source photos without thumbnail downloads or model placeholders.
+        data['images'] = _merge_car_image_urls(data.get('images', []), incoming_images) if used else []
+        data['imageSets'] = []
+        data['image'] = data['images'][0] if data['images'] else fallback_image()
         data['thumbs'] = []
         return
 
@@ -613,7 +629,7 @@ def _apply_car_images_to_data(data, incoming_images, friendly_url, current_thumb
 
         mirror_config = MirrorConfig(
             site=config['domain'],
-            category=config.get('category_type') or ('used' if config.get('path_car_page') == '/used_cars/' else 'new'),
+            category='used' if used else 'new',
             cdn_base_url=config.get('mirror_cdn_base_url') or 'https://img.upspace.ru',
             remote_prefix=config.get('mirror_remote_prefix') or 'cars',
             local_root=Path(config.get('mirror_local_root') or 'tmp/image_mirror'),
@@ -641,13 +657,7 @@ def _apply_car_images_to_data(data, incoming_images, friendly_url, current_thumb
             mirror_result.image_sets[0].get('medium')
             if mirror_result.image_sets
             else mirror_result.image
-        ) or _get_color_fallback_image(
-            data.get('mark_id', brand or ''),
-            data.get('folder_id', model or ''),
-            data.get('color', color or ''),
-            vin,
-            config['skip_check_thumb'],
-        )
+        ) or fallback_image()
         data['thumbs'] = mirror_result.thumbs
         return
 
@@ -662,13 +672,7 @@ def _apply_car_images_to_data(data, incoming_images, friendly_url, current_thumb
 
     data['imageSets'] = []
     data['images'] = merged_images
-    data['image'] = data['images'][0] if data['images'] else _get_color_fallback_image(
-        data.get('mark_id', brand or ''),
-        data.get('folder_id', model or ''),
-        data.get('color', color or ''),
-        vin,
-        config['skip_check_thumb'],
-    )
+    data['image'] = data['images'][0] if data['images'] else fallback_image()
 
     if data['images']:
         data['thumbs'] = createThumbs(

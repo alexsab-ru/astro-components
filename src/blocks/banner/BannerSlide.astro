@@ -75,7 +75,7 @@ const linkAttrs = bannerLink ? {
 				{ banner?.description && ( <BannerDescription description={banner.description} /> ) }
 				{
 					(!onlyView || onlyModal) && banner?.btn && bannerLink && (
-						<div data-swiper-parallax="-55%" class="pointer-events-auto">
+						<div data-swiper-parallax="-55%" class="[&>a]:pointer-events-auto">
 							<Button
 								classes={`${popupLinkClass} py-2! sm:py-3 text-sm sm:text-base ${btnColor}`}
 								view="link"
