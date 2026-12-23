@@ -1,28 +1,31 @@
 ---
 import scripts_json from '@/data/site/scripts.json';
-const isModeProd = import.meta.env.MODE === 'production';
-const isProd = import.meta.env.PROD;
----
-{ isProd && scripts_json.streamwood && scripts_json.streamwood.value.swKey && scripts_json.streamwood.value.swKey != "" && scripts_json.streamwood.value.swDomainKey && scripts_json.streamwood.value.swDomainKey != "" && (
-<script>
-function runSTREAMWOOD(streamwood) {
-    // console.log("runSTREAMWOOD", streamwood);
-    if (streamwood.swKey && streamwood.swDomainKey) {
-        // Основной скрипт
-        var mainScript = document.createElement('script');
-        mainScript.src = `https://clients.streamwood.ru/code?swKey=${streamwood.swKey}&swDomainKey=${streamwood.swDomainKey}`;
-        mainScript.defer = true;
-        mainScript.charset = 'utf-8';
-        document.head.appendChild(mainScript);
 
-        // Скрипт для квиза
-        var quizScript = document.createElement('script');
-        quizScript.src = `https://clients.streamwood.ru/quiz/code/?swKey=${streamwood.swKey}&swDomainKey=${streamwood.swDomainKey}`;
-        quizScript.defer = true;
-        quizScript.charset = 'utf-8';
-        document.head.appendChild(quizScript);
-    }
-}
-window._sw = runSTREAMWOOD;
-</script>
+const config = scripts_json.streamwood?.value;
+---
+{import.meta.env.PROD && config?.swKey && config.swDomainKey && (
+	<script>
+		function runSTREAMWOOD({ swKey, swDomainKey, cssUrl, quizCssUrl }) {
+			if (!swKey || !swDomainKey) return;
+
+			for (const url of [cssUrl, quizCssUrl]) {
+				if (!url) continue;
+				const link = document.createElement('link');
+				link.rel = 'stylesheet';
+				link.href = url;
+				document.head.appendChild(link);
+			}
+
+			const query = new URLSearchParams({ swKey, swDomainKey });
+			for (const path of ['code', 'quiz/code/']) {
+				const script = document.createElement('script');
+				script.src = `https://clients.streamwood.ru/${path}?${query}`;
+				script.defer = true;
+				script.charset = 'utf-8';
+				document.head.appendChild(script);
+			}
+		}
+
+		window._sw = runSTREAMWOOD;
+	</script>
 )}
