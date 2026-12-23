@@ -5,6 +5,7 @@ import DealerDirectory from '@/blocks/contacts/DealerDirectory.astro';
 import MapWidget from '@/blocks/map/MapWidget.astro';
 import AutoShowModal from '@/site-shell/auto-show-modal/AutoShowModal.astro';
 import SocialList from '@/site-shell/social/SocialList.astro';
+import HolidaySchedule from '@/blocks/contacts/HolidaySchedule.astro';
 import InfoItem from '@/blocks/contacts/ContactsInfoItem.astro';
 import WorkerItem from '@/blocks/contacts/ContactsWorkerItem.astro';
 import settings from '@/data/site/settings.json';
@@ -65,7 +66,9 @@ const description = `Контакты автосалона ${site_name} - ${salo
 										{!legal_entity && salon.legal_inn && <InfoItem class="w-full flex items-center gap-2.5" label="ИНН" value={salon.legal_inn} iconName="mdi:list-box-outline" />}
 										{salon.address && <InfoItem class="w-full flex items-center gap-2.5" label="Адрес" value={salon.address} iconName="mdi:map-marker-outline" />}
 										{salon.phone && <InfoItem class="w-full flex items-center gap-2.5" label="Телефон" value={salon.phone} iconName="mdi:cellphone" type="phone" />}
-										{salon.schedule && <InfoItem class="w-full flex items-center gap-2.5" label="Режим работы" value={salon.schedule} iconName="mdi:clock-time-three-outline" />}
+										{salon.schedule && <InfoItem class="w-full flex items-center gap-2.5" label="Режим работы" value={salon.schedule} iconName="mdi:clock-time-three-outline">
+											{salon.holidaySchedule && <HolidaySchedule schedule={salon.holidaySchedule} />}
+										</InfoItem>}
 										{salon.socials && Object.keys(salon.socials).length > 0 && <SocialList data={salon.socials} class="w-full px-2" />}
 									</div>
 								))}

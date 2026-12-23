@@ -1,0 +1,67 @@
+---
+import BannerImage from './BannerImage.astro';
+import HolidaySchedule from '@/blocks/contacts/HolidaySchedule.astro';
+import type { HolidaySchedule as Schedule } from '@/types/ISalon';
+import type { TBanner } from './types';
+
+interface Props {
+	banner: TBanner;
+	schedule: Schedule;
+}
+const { banner, schedule } = Astro.props;
+---
+
+<div
+	class:list={[
+		'swiper-slide banner-slide holiday-slide',
+		{ 'holiday-light': banner.darkText, 'holiday-shaded': banner.gradient }
+	]}
+	data-swiper-autoplay={banner.autoplay}
+	data-expires-at={schedule.expiresAt}
+	hidden
+>
+	<BannerImage banner={banner} index={0} />
+	<HolidaySchedule schedule={schedule} banner />
+</div>
+
+<style>
+	.holiday-slide {
+		background: #152222;
+		overflow: hidden;
+		padding: 0 8vw 44px;
+		color: white;
+		--holiday-accent: #ffda97;
+		--holiday-shade: rgb(0 0 0 / 46%);
+	}
+	.holiday-light {
+		background: #f7f6f2;
+		color: #172d28;
+		--holiday-accent: #704314;
+		--holiday-shade: rgb(255 254 248 / 78%);
+	}
+	.holiday-shaded {
+		--holiday-shade: rgb(3 20 19 / 71%);
+		--shade-stop: 50%;
+		--shade-end: 78%;
+	}
+	.holiday-slide[hidden] { display: none; }
+	.holiday-slide:not([hidden]) { display: flex; align-items: center; }
+	.holiday-slide::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, var(--holiday-shade) var(--shade-stop, 35%), transparent var(--shade-end, 65%));
+	}
+	@media (max-width: 1023px) {
+		.holiday-shaded {
+			--shade-stop: 70%;
+			--shade-end: 98%;
+		}
+	}
+	@media (max-width: 767px) {
+		.holiday-slide { padding-inline: 6vw; }
+		.holiday-slide::after {
+			background: linear-gradient(90deg, var(--holiday-shade) var(--shade-stop, 55%), transparent var(--shade-end, 86%));
+		}
+	}
+</style>

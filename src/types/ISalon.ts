@@ -25,7 +25,14 @@ export type TSalonScripts = {
 	calltouch?: TSalonCalltouch;
 };
 
+export type HolidaySchedule = {
+	title: string;
+	expiresAt: string;
+	rows: { date: string; details: string[] }[];
+};
+
 export interface ISalon {
+	holidaySchedule?: HolidaySchedule;
 	name?: string;
 	brands?: string;
 	type?: string;

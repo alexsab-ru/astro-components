@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import DealerMap from '@/blocks/map/Map.astro';
+import HolidaySchedule from '@/blocks/contacts/HolidaySchedule.astro';
 import InfoItem from './ContactsInfoItem.astro';
 import SocialList from '@/site-shell/social/SocialList.astro';
 import { groupSalonsByCity } from '@/js/utils/salonCities';
@@ -78,7 +79,9 @@ function routeUrl({ map }: ISalon) {
 					<div class="grid gap-3">
 						{dealer.address && <InfoItem class="flex items-center gap-3" label="Адрес" value={dealer.address} iconName="mdi:map-marker-outline" iconClass="size-6" />}
 						{dealer.phone && <InfoItem class="flex items-center gap-3" label="Телефон" value={dealer.phone} iconName="mdi:cellphone" iconClass="size-6" type="phone" />}
-						{dealer.schedule && <InfoItem class="flex items-center gap-3" label="Режим работы" value={dealer.schedule} iconName="mdi:clock-time-three-outline" iconClass="size-6" />}
+						{dealer.schedule && <InfoItem class="flex items-center gap-3" label="Режим работы" value={dealer.schedule} iconName="mdi:clock-time-three-outline" iconClass="size-6">
+							{dealer.holidaySchedule && <HolidaySchedule schedule={dealer.holidaySchedule} />}
+						</InfoItem>}
 						{dealer.email && (
 							<div class="flex min-w-0 items-center gap-3">
 								<Icon name="mdi:email-outline" class="size-6 shrink-0" aria-hidden="true" />

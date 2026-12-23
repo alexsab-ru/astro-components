@@ -1,0 +1,91 @@
+---
+import type { HolidaySchedule } from '@/types/ISalon';
+
+interface Props {
+	schedule: HolidaySchedule;
+	banner?: boolean;
+}
+const { schedule, banner = false } = Astro.props;
+---
+
+<div
+	class={banner ? 'holiday-copy' : 'holiday-contact'}
+	data-contact-expiry={banner ? undefined : schedule.expiresAt}
+	hidden={!banner}
+>
+	<div class="holiday-title">{schedule.title.replace(' в ', ' в\u00a0')}</div>
+	<dl>
+		{schedule.rows.map(({ date, details }) => (
+			<div class="holiday-row">
+				<dt>{date}</dt>
+				<dd>
+					{details.map((line) => {
+						const [department, hours] = line.split(' — ');
+						return banner && hours ? (
+							<div>{department}<span class="hours">{hours}</span></div>
+						) : <div>{line}</div>;
+					})}
+				</dd>
+			</div>
+		))}
+	</dl>
+</div>
+
+<script>
+	import { untilExpiry } from '@/js/utils/untilExpiry';
+	document.querySelectorAll<HTMLElement>('[data-contact-expiry]').forEach((item) => {
+		untilExpiry(item.dataset.contactExpiry!, () => item.remove());
+		item.hidden = false;
+	});
+</script>
+
+<style>
+	.holiday-contact {
+		margin-top: .8rem;
+		padding: .9rem 1rem;
+		border-inline-start: 3px solid var(--color-accent-500);
+		background: color-mix(in srgb, var(--color-accent-500) 6%, transparent);
+		font-size: clamp(.875rem, 1.15vw, 1rem);
+		line-height: 1.4;
+	}
+	.holiday-title, dt { font-weight: 600; }
+	.holiday-title { font-size: 1.12em; line-height: 1.15; }
+	.holiday-row { margin-top: .7em; }
+	.holiday-copy {
+		position: relative;
+		z-index: 1;
+		font-size: clamp(16px, 1.65vw, 40px);
+		line-height: 1.38;
+		width: 28em;
+		max-width: 100%;
+	}
+	.holiday-copy .holiday-title {
+		font-size: 2em;
+		line-height: 1.08;
+		text-wrap: balance;
+		margin-bottom: .65em;
+	}
+	.holiday-copy dt { color: var(--holiday-accent); }
+	.holiday-copy .holiday-row {
+		border-inline-start: .1em solid var(--holiday-accent);
+		padding-inline-start: .85em;
+	}
+	.hours::before { content: ' — '; }
+	@media (max-width: 767px) {
+		.hours { display: block; font-weight: 600; }
+		.hours::before { content: none; }
+		.holiday-copy dd > div + div { margin-top: .35em; }
+	}
+	@media (max-width: 1023px) {
+		.holiday-copy {
+			font-size: 4vw;
+			line-height: 1.25;
+		}
+		.holiday-copy:has(.holiday-row:nth-child(2):last-child) { font-size: 4.4vw; width: 15em; }
+		.holiday-copy .holiday-title { max-width: 15em; font-size: 1.34em; margin-bottom: .45em; }
+		.holiday-copy .holiday-row { margin-top: .48em; }
+	}
+	@media (min-width: 768px) and (max-width: 1023px) {
+		.holiday-copy, .holiday-copy:has(.holiday-row:nth-child(2):last-child) { font-size: 2.8vw; width: 26em; }
+	}
+</style>

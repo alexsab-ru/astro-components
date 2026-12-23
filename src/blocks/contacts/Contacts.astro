@@ -37,11 +37,36 @@ import MapInfo from '@/blocks/map/MapInfo.astro';
 		<h2 class="text-xl sm:text-4xl mb-14 before:hidden text-left mx-0">{title}</h2>
 	</div>
 	)}
-	<div class="container relative">
-		<MapInfo phoneOnly={phoneOnly} salons={salons} classes={`h-(--height) top-(--y-offset)`} />
+	<div class="contact-map relative">
+		<div class="container relative">
+			<MapInfo phoneOnly={phoneOnly} salons={salons} classes={`h-(--height) top-(--y-offset)`} />
+		</div>
+		<Map mapImg={mapImg} salons={salons} classes="h-[400px] lg:h-[calc(var(--height)+var(--y-offset)*2)]" />
 	</div>
-
-	<Map mapImg={mapImg} salons={salons} classes="h-[400px] lg:h-[calc(var(--height)+var(--y-offset)*2)]"></Map>
-
-
 </section>
+
+<style is:global>
+	/* Let the expanded card size the map until the holiday schedule expires. */
+	.contact-map:has(.holiday-contact:not([hidden])) {
+		.map-info {
+			height: auto;
+			background-color: rgb(255 255 255 / 95%);
+		}
+
+		@media (min-width: 1024px) {
+			padding-bottom: calc(var(--y-offset) * 2);
+
+			.map-info {
+				position: relative;
+				margin-left: 0;
+				min-height: var(--height);
+			}
+
+			.map {
+				position: absolute;
+				inset: 0;
+				height: 100%;
+			}
+		}
+	}
+</style>

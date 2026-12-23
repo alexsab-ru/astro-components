@@ -1,11 +1,16 @@
 import Swiper from 'swiper';
 import { Navigation, Parallax, Keyboard } from 'swiper/modules';
 
-function initBanner(root) {
+import { untilExpiry } from '../../js/utils/untilExpiry';
+
+function initBanner(root, initialSlide = 0, wasPaused) {
+	const events = new AbortController();
+	const { signal } = events;
 	const bars = [...root.querySelectorAll('.banner-bar')];
 	const toggle = root.querySelector('.banner-toggle');
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const swiper = new Swiper(root, {
+		initialSlide,
 		modules: [Navigation, Parallax, Keyboard],
 		loop: bars.length > 1,
 		speed: reduced ? 0 : 350,
@@ -17,7 +22,7 @@ function initBanner(root) {
 		},
 	});
 
-	let paused = reduced && !!toggle;
+	let paused = (wasPaused ?? reduced) && !!toggle;
 	let active;
 	let video;
 	let elapsed = 0;
@@ -85,15 +90,54 @@ function initBanner(root) {
 	}
 
 	bars.forEach((bar, index) => {
-		bar.addEventListener('click', () => swiper.slideToLoop(index));
+		bar.addEventListener('click', () => swiper.slideToLoop(index), { signal });
 	});
 	toggle?.addEventListener('click', () => {
 		paused = !paused;
 		update();
-	});
-	document.addEventListener('visibilitychange', update);
+	}, { signal });
+	document.addEventListener('visibilitychange', update, { signal });
 	swiper.on('slideChange', activate);
 	activate();
+
+	return () => {
+		const current = swiper.slides[swiper.activeIndex];
+		events.abort();
+		cancelAnimationFrame(frame);
+		video?.pause();
+		swiper.off('slideChange', activate);
+		swiper.destroy();
+		return { current, paused };
+	};
+}
+
+// Keep the original slide/bar pairs because loop mode reorders the DOM.
+function mountBanner(root) {
+	let destroy;
+	const slides = [...root.querySelectorAll('.banner-slide')];
+	const bars = root.querySelectorAll('.banner-bar');
+	slides.forEach((slide, index) => {
+		if (!slide.dataset.expiresAt) return;
+		untilExpiry(slide.dataset.expiresAt, () => {
+			const state = destroy?.();
+			slide.remove();
+			bars[index]?.remove();
+			const remaining = slides.filter((item) => root.contains(item));
+			if (!remaining.length) {
+				root.closest('.banner').remove();
+				return;
+			}
+			if (remaining.length === 1) {
+				root.querySelectorAll('.banner-controls, .banner-button-prev, .banner-button-next').forEach((el) => el.remove());
+			}
+			root.querySelectorAll('.banner-bar').forEach((bar, i) => {
+				bar.setAttribute('aria-label', `Баннер ${i + 1} из ${remaining.length}`);
+			});
+			if (state) destroy = initBanner(root, Math.max(0, remaining.indexOf(state.current)), state.paused);
+		});
+		slide.hidden = false;
+	});
+	if (root.isConnected) destroy = initBanner(root);
 }
 
 const header = document.querySelector('.header-wrapper.header-transparent.fixed');
@@ -108,4 +152,4 @@ if (header) {
 	new ResizeObserver(setPaddingTop).observe(header);
 }
 
-document.querySelectorAll('.banner-slider').forEach(initBanner);
+document.querySelectorAll('.banner-slider').forEach(mountBanner);

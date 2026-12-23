@@ -16,6 +16,8 @@ export type TMediaKeys = {
 export type TBanner = {
 	id?: number
 	show?: boolean
+	holidaySchedule?: boolean
+	darkText?: boolean
 
 	image?: TMediaKeys
 	video?: TMediaKeys

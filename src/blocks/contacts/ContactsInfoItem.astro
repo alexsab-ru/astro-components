@@ -24,5 +24,6 @@ import { phoneFormat } from '@/js/utils/numbers.format';
 		) : (
 			<div class="text-sm sm:text-lg font-medium"><Fragment set:html={value} /></div>
 		)}
+		<slot />
 	</div>
 </div>

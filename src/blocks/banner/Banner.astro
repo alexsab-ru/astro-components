@@ -5,10 +5,14 @@ interface Props {
 	onlyView?: boolean;
 	onlyModal?: boolean;
 }
+import HolidaySlide from './HolidaySlide.astro';
+import salons from '@/data/site/salons.json';
+import type { ISalon } from '@/types/ISalon';
 import BannerSlide from './BannerSlide.astro';
 import bannersData from '@/data/site/banners.json';
 const { banners = bannersData, onlyView = false, onlyModal = false } = Astro.props;
-const visibleBanners = (banners || []).filter((banner) => banner.show);
+const schedule = (salons as ISalon[]).find((salon) => salon.holidaySchedule)?.holidaySchedule;
+const visibleBanners = ((banners || []) as TBanner[]).filter((banner) => banner.show && (!banner.holidaySchedule || schedule));
 
 import settings from '@/data/site/settings.json';
 import { isCenteredHeaderEnabled, isHeaderTransparentEnabled } from '@/js/utils/features';
@@ -23,7 +27,9 @@ const bannerClasses = is_header_transparent ? 'pb-[160%] md:pb-[100%] lg:pb-0 lg
 			<div class="absolute inset-0">
 				<div class="swiper banner-slider h-full text-white">
 					<div class="swiper-wrapper">
-						{visibleBanners.map((banner: any, index: number) => (
+						{visibleBanners.map((banner, index) => banner.holidaySchedule && schedule ? (
+							<HolidaySlide banner={banner} schedule={schedule} />
+						) : (
 							<BannerSlide banner={banner} index={index} onlyView={onlyView} onlyModal={onlyModal} />
 						))}
 					</div>

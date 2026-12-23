@@ -88,3 +88,11 @@
 	border-right: 0;
 	border-left: 13px solid white;
 }
+
+.banner-slider:has(.holiday-light.swiper-slide-active) :is(.banner-button-prev, .banner-button-next) {
+	opacity: .8 !important;
+}
+
+.banner-slider:has(.holiday-light.swiper-slide-active) .banner-controls {
+	background: linear-gradient(transparent, #111b);
+}
