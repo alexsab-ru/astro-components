@@ -65,7 +65,7 @@ const linkAttrs = bannerLink ? {
 } : null;
 ---
 
-<div class={`swiper-slide banner-slide ${banner?.gradient === false ? '' : 'gradient'}`} data-swiper-autoplay={banner?.autoplay ? banner.autoplay : 5000}>
+<div class={`swiper-slide banner-slide ${banner?.gradient === false ? '' : 'gradient'}`} data-banner-id={banner.id} data-swiper-autoplay={banner?.autoplay ? banner.autoplay : 5000}>
 	<BannerType banner={banner} {...(!isVideo ? { index } : {})} />
 
 	<div class={`h-full relative z-20 pointer-events-none px-5 sm:px-10 md:px-20 pb-5 banner-slide-container ${containerClasses}`}>
